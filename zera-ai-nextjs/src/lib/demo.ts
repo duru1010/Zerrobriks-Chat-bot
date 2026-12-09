@@ -130,7 +130,6 @@
 // function getActiveJourney(messages: ChatMessage[]): Journey {
 //   let journey: Journey = null;
 
-//   // The most recent explicit journey choice wins.
 //   for (const item of messages) {
 //     if (item.role !== "user") continue;
 
@@ -167,7 +166,7 @@
 
 //   const lastAssistant = getLastAssistantMessage(messages);
 
-//   return /\b(rent or buy|looking to rent|looking to buy|locality|area are you looking|which area|what area|which city|what city|monthly rental budget|rental budget|purchase budget|property type|configuration|bhk)\b/i.test(lastAssistant);
+//   return /\b(rent or buy|looking to rent|looking to buy|locality|area are you looking|which area|what area|which city|what city|monthly rental budget|rental budget|purchase budget|property type|configuration|bhk|requirement summary|search now or save your requirement)\b/i.test(lastAssistant);
 // }
 
 // function detectIntent(
@@ -177,17 +176,14 @@
 //   const current = message.toLowerCase().trim();
 //   const messages = getMessages(message, history);
 
-//   // Explicitly starting an owner journey.
 //   if (isOwnerStartMessage(current)) {
 //     return "list_property";
 //   }
 
-//   // Explicitly starting a property search.
 //   if (isSearchStartMessage(current)) {
 //     return "property_search";
 //   }
 
-//   // Other explicit menu choices.
 //   if (
 //     /\b(how does zerobriks work|how do zerobriks work|what is zerobriks|explain zerobriks|tell me about zerobriks|about zerobriks|zero brokerage|owner-direct model)\b/i.test(current)
 //   ) {
@@ -216,7 +212,16 @@
 //     return "greeting";
 //   }
 
-//   // Continue whichever journey was most recently selected.
+//   if (
+//     isPropertySummaryPending(messages) &&
+//     (
+//       isPositiveConfirmation(current) ||
+//       isSearchOrSaveChoice(current)
+//     )
+//   ) {
+//     return "property_search";
+//   }
+
 //   if (hasOwnerContext(messages)) {
 //     return "list_property";
 //   }
@@ -271,7 +276,7 @@
 //   if (/\b(office|commercial space)\b/i.test(text)) return "Office";
 //   if (/\b(shop|showroom)\b/i.test(text)) return "Shop";
 //   if (/\b(plot|land)\b/i.test(text)) return "Plot";
-//   if (/\b(flat|apartment)\b/i.test(text)) return "Apartment";
+//   if (/\b(flat|apartment)\b/i.test(text)) return "flat";
 //   if (/\b(independent house|house)\b/i.test(text)) return "House";
 
 //   if (extractBHK(text)) return "Apartment";
@@ -369,6 +374,32 @@
 // }
 
 // // --------------------------------------------------
+// // PROPERTY SUMMARY / CONFIRMATION HELPERS
+// // --------------------------------------------------
+
+// function isPropertySummaryPending(messages: ChatMessage[]): boolean {
+//   const lastAssistant = getLastAssistantMessage(messages);
+
+//   return (
+//     /would you like to search now or save your requirement/i.test(lastAssistant) ||
+//     /क्या आप अभी खोज करना चाहते हैं या अपनी आवश्यकता सेव करना चाहते हैं/i.test(lastAssistant) ||
+//     /तुम्हाला आत्ताच शोधायचे आहे की तुमची आवश्यकता सेव्ह करायची आहे/i.test(lastAssistant)
+//   );
+// }
+
+// function isPositiveConfirmation(message: string): boolean {
+//   return /^(yes|yeah|yep|yup|ok|okay|sure|correct|confirmed|confirm|go ahead|please do|हो|हाँ|हां|ठीक है|बरोबर|होय|ठीक आहे)[!. ]*$/i.test(
+//     message.trim()
+//   );
+// }
+
+// function isSearchOrSaveChoice(message: string): boolean {
+//   return /^(search|search now|find|find properties|save|save it|save my requirement|save requirement)[!. ]*$/i.test(
+//     message.trim()
+//   );
+// }
+
+// // --------------------------------------------------
 // // BUYER / RENTER REQUIREMENT EXTRACTION
 // // --------------------------------------------------
 
@@ -387,6 +418,7 @@
 //     budget: null,
 //   };
 
+//   // Extract details from user messages.
 //   for (let i = 0; i < messages.length; i++) {
 //     const item = messages[i];
 
@@ -431,7 +463,6 @@
 //         extractLocality(text) || requirement.locality;
 //     }
 
-//     // Accept a simple city answer when the assistant asks for a city.
 //     if (
 //       previous?.role === "assistant" &&
 //       /\b(which city|what city|your city)\b/i.test(previous.content) &&
@@ -441,6 +472,94 @@
 //     }
 //   }
 
+//   // Restore previously collected information from the summary.
+//   for (let i = messages.length - 1; i >= 0; i--) {
+//     const item = messages[i];
+
+//     if (item.role !== "assistant") continue;
+
+//     const summary = item.content;
+
+//     if (!/requirement summary|your requirements|summary/i.test(summary)) {
+//       continue;
+//     }
+
+//     const getSummaryValue = (labels: string[]): string | null => {
+//       for (const label of labels) {
+//         const escaped = label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+//         const match = summary.match(
+//           new RegExp(`(?:^|\\n)\\s*${escaped}\\s*:\\s*(.+)`, "i")
+//         );
+
+//         if (match?.[1]?.trim()) {
+//           return match[1].trim();
+//         }
+//       }
+
+//       return null;
+//     };
+
+//     const summaryTransaction = getSummaryValue([
+//       "Transaction",
+//       "लेन-देन",
+//       "व्यवहार",
+//     ]);
+
+//     const summaryProperty = getSummaryValue([
+//       "Property",
+//       "प्रॉपर्टी",
+//     ]);
+
+//     const summaryLocality = getSummaryValue([
+//       "Locality",
+//       "इलाका",
+//       "परिसर",
+//     ]);
+
+//     const summaryCity = getSummaryValue([
+//       "City",
+//       "शहर",
+//     ]);
+
+//     const summaryBudget = getSummaryValue([
+//       "Budget",
+//       "बजट",
+//     ]);
+
+//     if (!requirement.transaction && summaryTransaction) {
+//       requirement.transaction =
+//         /rent|किराया|भाडे/i.test(summaryTransaction)
+//           ? "rent"
+//           : /buy|खरीद|खरेदी/i.test(summaryTransaction)
+//             ? "buy"
+//             : null;
+//     }
+
+//     if (!requirement.propertyType && summaryProperty) {
+//       requirement.propertyType =
+//         extractPropertyType(summaryProperty) || summaryProperty;
+//     }
+
+//     if (!requirement.locality && summaryLocality) {
+//       requirement.locality = summaryLocality;
+//     }
+
+//     if (!requirement.city && summaryCity) {
+//       requirement.city = summaryCity;
+//     }
+
+//     if (!requirement.budget && summaryBudget) {
+//       requirement.budget =
+//         extractBudget(summaryBudget) ||
+//         extractPlainNumber(summaryBudget) ||
+//         summaryBudget;
+//     }
+
+//     break;
+//   }
+
+//   // Recover a plain numerical budget answer.
 //   const lastAssistant = getLastAssistantMessage(messages);
 
 //   if (
@@ -466,19 +585,61 @@
 //   const lastAssistant = getLastAssistantMessage(messages);
 //   const requirement = getRequirement(message, history);
 
-  
-// if (
-//   /\b(search now|save your requirement)\b/i.test(lastAssistant) &&
-//   /\b(search|search now|save|save it|save my requirement)\b/i.test(message)
-// ) {
-//   return reply(
-//     language,
-//     "Thank you for sharing your requirements! 😊 I will get back to you with my assistance and guide you through the next steps. Our team will help you with suitable property options and further information. Thank you for choosing Zerobriks!",
-//     "अपनी आवश्यकताएँ साझा करने के लिए धन्यवाद! 😊 मैं आगे की प्रक्रिया में आपकी सहायता और मार्गदर्शन करूंगा। हमारी टीम आपको उपयुक्त प्रॉपर्टी विकल्प और आगे की जानकारी देने में मदद करेगी। Zerobriks चुनने के लिए धन्यवाद!",
-//     "तुमच्या आवश्यकता शेअर केल्याबद्दल धन्यवाद! 😊 मी तुम्हाला पुढील प्रक्रियेत मदत आणि मार्गदर्शन करेन. आमची टीम तुम्हाला योग्य प्रॉपर्टी पर्याय आणि पुढील माहिती देण्यासाठी मदत करेल. Zerobriks निवडल्याबद्दल धन्यवाद!"
-//   );
-// }
+//   // Confirmation after the requirement summary.
+//   if (
+//     isPropertySummaryPending(messages) &&
+//     isPositiveConfirmation(message)
+//   ) {
+//     return reply(
+//       language,
+//       `Thank you for confirming your requirement! 😊
 
+// Your property search preference is:
+
+// Transaction: ${requirement.transaction === "rent" ? "Rent" : "Buy"}
+// Property: ${requirement.bhk || requirement.propertyType}
+// Locality: ${requirement.locality}
+// City: ${requirement.city}
+// Budget: ${requirement.budget}
+
+// Your requirement has been captured successfully. Live property search is not connected yet, so I cannot display verified available properties at this time. Our team can assist you with the next steps.`,
+//       `अपनी आवश्यकता की पुष्टि करने के लिए धन्यवाद! 😊
+
+// आपकी प्रॉपर्टी की आवश्यकता:
+
+// लेन-देन: ${requirement.transaction === "rent" ? "किराया" : "खरीदना"}
+// प्रॉपर्टी: ${requirement.bhk || requirement.propertyType}
+// इलाका: ${requirement.locality}
+// शहर: ${requirement.city}
+// बजट: ${requirement.budget}
+
+// आपकी आवश्यकता दर्ज कर ली गई है। लाइव प्रॉपर्टी सर्च अभी कनेक्ट नहीं है, इसलिए मैं फिलहाल उपलब्ध सत्यापित प्रॉपर्टी नहीं दिखा सकता। हमारी टीम आगे की प्रक्रिया में आपकी सहायता कर सकती है।`,
+//       `तुमच्या आवश्यकतेची पुष्टी केल्याबद्दल धन्यवाद! 😊
+
+// तुमची प्रॉपर्टीची आवश्यकता:
+
+// व्यवहार: ${requirement.transaction === "rent" ? "भाडे" : "खरेदी"}
+// प्रॉपर्टी: ${requirement.bhk || requirement.propertyType}
+// परिसर: ${requirement.locality}
+// शहर: ${requirement.city}
+// बजेट: ${requirement.budget}
+
+// तुमची आवश्यकता नोंदवली आहे. लाईव्ह प्रॉपर्टी सर्च अद्याप जोडलेले नाही, त्यामुळे सध्या उपलब्ध सत्यापित प्रॉपर्टी दाखवता येणार नाहीत. आमची टीम पुढील प्रक्रियेत मदत करू शकते.`
+//     );
+//   }
+
+//   // Save requirement choice.
+//   if (
+//     /\b(search now|save your requirement)\b/i.test(lastAssistant) &&
+//     /\b(save|save it|save my requirement|save requirement)\b/i.test(message)
+//   ) {
+//     return reply(
+//       language,
+//       "Thank you for sharing your requirements! 😊 Your requirement details have been captured in this conversation. Live property search and lead-management actions are not fully connected yet. Our team can guide you through the next steps.",
+//       "अपनी आवश्यकताएँ साझा करने के लिए धन्यवाद! 😊 आपकी जानकारी इस बातचीत में दर्ज कर ली गई है। लाइव प्रॉपर्टी सर्च और लीड मैनेजमेंट अभी पूरी तरह कनेक्ट नहीं हैं। हमारी टीम आगे की प्रक्रिया में आपकी सहायता कर सकती है।",
+//       "तुमच्या आवश्यकता शेअर केल्याबद्दल धन्यवाद! 😊 तुमची माहिती या संभाषणात नोंदवली आहे. लाईव्ह प्रॉपर्टी सर्च आणि लीड मॅनेजमेंट अद्याप पूर्णपणे जोडलेले नाही. आमची टीम पुढील प्रक्रियेत मदत करू शकते."
+//     );
+//   }
 
 //   if (!requirement.transaction) {
 //     return reply(
@@ -502,8 +663,8 @@
 //     return reply(
 //       language,
 //       "What type of property are you looking for, such as a flat, apartment, villa, house or plot?",
-//       "आप किस प्रकार की प्रॉपर्टी चाहते हैं, जैसे फ्लैट, अपार्टमेंट, विला, घर या प्लॉट?",
-//       "तुम्हाला कोणत्या प्रकारची प्रॉपर्टी हवी आहे, जसे फ्लॅट, अपार्टमेंट, व्हिला, घर किंवा प्लॉट?"
+//       "आप किस प्रकार की प्रॉपर्टी चाहते हैं?",
+//       "तुम्हाला कोणत्या प्रकारची प्रॉपर्टी हवी आहे?"
 //     );
 //   }
 
@@ -526,13 +687,11 @@
 //   if (!requirement.city) {
 //     return reply(
 //       language,
-//       `You need a ${requirement.bhk || requirement.propertyType} ${requirement.transaction === "rent" ? "rental" : "property"} in ${requirement.locality} with a budget of ${requirement.budget}. Which city?`,
-//       `आपको ${requirement.locality} में ${requirement.bhk || requirement.propertyType} ${
-//         requirement.transaction === "rent" ? "किराए पर" : "खरीदने के लिए"
-//       } ${requirement.budget} के बजट में चाहिए। किस शहर में?`,
-//       `तुम्हाला ${requirement.locality} येथे ${requirement.bhk || requirement.propertyType} ${
-//         requirement.transaction === "rent" ? "भाड्याने" : "खरेदीसाठी"
-//       } ${requirement.budget} बजेटमध्ये हवी आहे. कोणते शहर?`
+//       `You need a ${requirement.bhk || requirement.propertyType} ${
+//         requirement.transaction === "rent" ? "rental" : "property"
+//       } in ${requirement.locality} with a budget of ${requirement.budget}. Which city?`,
+//       `आपको ${requirement.locality} में प्रॉपर्टी ${requirement.budget} के बजट में चाहिए। किस शहर में?`,
+//       `तुम्हाला ${requirement.locality} येथे ${requirement.budget} बजेटमध्ये प्रॉपर्टी हवी आहे. कोणते शहर?`
 //     );
 //   }
 
@@ -630,7 +789,6 @@
 //     return convertAmount(unitMatch[1], unitMatch[2]);
 //   }
 
-//   // Accept plain numeric answers when the previous question asks for price/rent.
 //   return extractPlainNumber(text);
 // }
 
@@ -691,7 +849,6 @@
 //       requirement.locality = titleCase(text);
 //     }
 
-//     // Plain number is accepted as price only after a price question.
 //     if (
 //       /\b(expected selling price|expected monthly rent|selling price|sale price)\b/i.test(previousQuestion)
 //     ) {
@@ -704,7 +861,6 @@
 //           : requirement.price;
 //     }
 
-//     // Accept a combined answer such as "Pune, Wagholi".
 //     if (
 //       /\b(city and locality|city and area|city\/locality)\b/i.test(previousQuestion)
 //     ) {
@@ -766,8 +922,8 @@
 //     return reply(
 //       language,
 //       "What type of property do you want to list? For example, Apartment, Flat, Villa, Independent House, Shop or Plot.",
-//       "आप किस प्रकार की प्रॉपर्टी लिस्ट करना चाहते हैं? जैसे अपार्टमेंट, फ्लैट, विला, स्वतंत्र घर, दुकान या प्लॉट।",
-//       "तुम्हाला कोणत्या प्रकारची प्रॉपर्टी लिस्ट करायची आहे? उदाहरणार्थ अपार्टमेंट, फ्लॅट, व्हिला, स्वतंत्र घर, दुकान किंवा प्लॉट."
+//       "आप किस प्रकार की प्रॉपर्टी लिस्ट करना चाहते हैं?",
+//       "तुम्हाला कोणत्या प्रकारची प्रॉपर्टी लिस्ट करायची आहे?"
 //     );
 //   }
 
@@ -780,8 +936,8 @@
 //     return reply(
 //       language,
 //       "How many BHK is your property? For example, 1 BHK, 2 BHK or 3 BHK.",
-//       "आपकी प्रॉपर्टी कितने BHK की है? उदाहरण के लिए 1 BHK, 2 BHK या 3 BHK।",
-//       "तुमची प्रॉपर्टी किती BHK ची आहे? उदाहरणार्थ 1 BHK, 2 BHK किंवा 3 BHK."
+//       "आपकी प्रॉपर्टी कितने BHK की है?",
+//       "तुमची प्रॉपर्टी किती BHK ची आहे?"
 //     );
 //   }
 
@@ -799,14 +955,14 @@
 //       ? reply(
 //           language,
 //           "What is your expected selling price? You can enter an amount like 75 lakh or 7500000.",
-//           "आपकी प्रॉपर्टी की अपेक्षित बिक्री कीमत कितनी है? जैसे 75 लाख या 7500000।",
-//           "तुमच्या प्रॉपर्टीची अपेक्षित विक्री किंमत किती आहे? उदाहरणार्थ 75 लाख किंवा 7500000."
+//           "आपकी प्रॉपर्टी की अपेक्षित बिक्री कीमत कितनी है?",
+//           "तुमच्या प्रॉपर्टीची अपेक्षित विक्री किंमत किती आहे?"
 //         )
 //       : reply(
 //           language,
 //           "What is your expected monthly rent? You can enter an amount like 25000.",
-//           "आपकी प्रॉपर्टी का अपेक्षित मासिक किराया कितना है? जैसे 25000।",
-//           "तुमच्या प्रॉपर्टीचे अपेक्षित मासिक भाडे किती आहे? उदाहरणार्थ 25000."
+//           "आपकी प्रॉपर्टी का अपेक्षित मासिक किराया कितना है?",
+//           "तुमच्या प्रॉपर्टीचे अपेक्षित मासिक भाडे किती आहे?"
 //         );
 //   }
 
@@ -814,8 +970,8 @@
 //     return reply(
 //       language,
 //       "When will your property be available? For example, Immediately, Next month or Currently occupied.",
-//       "आपकी प्रॉपर्टी कब उपलब्ध होगी? उदाहरण के लिए तुरंत, अगले महीने या अभी किराएदार के साथ।",
-//       "तुमची प्रॉपर्टी कधी उपलब्ध होईल? उदाहरणार्थ लगेच, पुढील महिन्यात किंवा सध्या भाडेकरू आहे."
+//       "आपकी प्रॉपर्टी कब उपलब्ध होगी?",
+//       "तुमची प्रॉपर्टी कधी उपलब्ध होईल?"
 //     );
 //   }
 
@@ -831,7 +987,6 @@
 //       ? "Expected Selling Price"
 //       : "Expected Monthly Rent";
 
-//   // Confirmation is handled only after the summary was shown.
 //   if (
 //     /\b(confirm|yes|correct|submit|continue)\b/i.test(message) ||
 //     /होय|बरोबर|कन्फर्म|पुष्टी/.test(message)
@@ -840,13 +995,13 @@
 //       !/\bare these details correct\b/i.test(lastAssistant) &&
 //       !/क्या ये जानकारी सही है|ही माहिती बरोबर आहे/i.test(lastAssistant)
 //     ) {
-//       // Do not treat an unrelated "yes" as final confirmation.
+//       // Do not treat an unrelated yes as final confirmation.
 //     } else {
 //       return reply(
 //         language,
 //         "Thank you! Your property details are ready for submission. This demo is not connected to the live property-listing service, so your property has not been published. Please use the official Zerobriks listing form to submit these details.",
-//         "धन्यवाद! आपकी प्रॉपर्टी की जानकारी सबमिट करने के लिए तैयार है। यह डेमो लाइव प्रॉपर्टी लिस्टिंग सेवा से जुड़ा नहीं है, इसलिए आपकी प्रॉपर्टी प्रकाशित नहीं हुई है। कृपया जानकारी सबमिट करने के लिए आधिकारिक Zerobriks लिस्टिंग फॉर्म का उपयोग करें।",
-//         "धन्यवाद! तुमच्या प्रॉपर्टीची माहिती सबमिट करण्यासाठी तयार आहे. हा डेमो लाईव्ह प्रॉपर्टी लिस्टिंग सेवेशी जोडलेला नाही, त्यामुळे तुमची प्रॉपर्टी प्रकाशित झालेली नाही. कृपया ही माहिती सबमिट करण्यासाठी अधिकृत Zerobriks लिस्टिंग फॉर्म वापरा."
+//         "धन्यवाद! आपकी प्रॉपर्टी की जानकारी सबमिट करने के लिए तैयार है। यह डेमो लाइव प्रॉपर्टी लिस्टिंग सेवा से जुड़ा नहीं है, इसलिए आपकी प्रॉपर्टी प्रकाशित नहीं हुई है। कृपया आधिकारिक Zerobriks लिस्टिंग फॉर्म का उपयोग करें।",
+//         "धन्यवाद! तुमच्या प्रॉपर्टीची माहिती सबमिट करण्यासाठी तयार आहे. हा डेमो लाईव्ह प्रॉपर्टी लिस्टिंग सेवेशी जोडलेला नाही, त्यामुळे तुमची प्रॉपर्टी प्रकाशित झालेली नाही. कृपया अधिकृत Zerobriks लिस्टिंग फॉर्म वापरा."
 //       );
 //     }
 //   }
@@ -973,6 +1128,19 @@
 //     "मी Zerobriks अकाउंट, पेमेंट, रिफंड आणि लिस्टिंगशी संबंधित समस्यांमध्ये मार्गदर्शन करू शकतो. या चॅटमध्ये पासवर्ड, OTP किंवा कार्डची माहिती शेअर करू नका. या डेमोमध्ये लाईव्ह अकाउंट तपासणी आणि सपोर्ट तिकीट तयार करण्याची सुविधा जोडलेली नाही. कृपया तुमची समस्या सांगा."
 //   );
 
+// // --------------------------------------------------
+// // ASSISTANCE RESPONSE
+// // --------------------------------------------------
+
+// function getAssistanceReply(language: ZeraLanguage) {
+//   return reply(
+//     language,
+//     "Thank you for your time! 😊 I appreciate your interest in Zerobriks. I will get back to you with the required assistance and guide you through the next steps. Have a great day!",
+//     "आपके समय के लिए धन्यवाद! 😊 Zerobriks में आपकी रुचि के लिए धन्यवाद। मैं आवश्यक सहायता के साथ आपसे दोबारा संपर्क करूंगा और आगे की प्रक्रिया में आपका मार्गदर्शन करूंगा। आपका दिन शुभ हो!",
+//     "तुमच्या वेळेबद्दल धन्यवाद! 😊 Zerobriks मधील तुमच्या आवडीबद्दल आभारी आहे. आवश्यक मदतीसह मी तुमच्याशी पुन्हा संपर्क साधेन आणि पुढील प्रक्रियेत मार्गदर्शन करेन. तुमचा दिवस छान जावो!"
+//   );
+// }
+
 // const getGreeting = (language: ZeraLanguage) =>
 //   reply(
 //     language,
@@ -1033,6 +1201,15 @@
 //   history: ChatMessage[] = [],
 //   language: ZeraLanguage = "English"
 // ): string {
+//   if (
+//     /\b(i need assistance|need assistance|i need help|need help|customer support|talk to support|contact support)\b/i.test(
+//       message
+//     ) ||
+//     /मदत हवी आहे|मला मदत पाहिजे|सहायता चाहिए|मुझे मदद चाहिए/.test(message)
+//   ) {
+//     return getAssistanceReply(language);
+//   }
+
 //   const intent = detectIntent(message, history);
 
 //   switch (intent) {
@@ -1061,6 +1238,8 @@
 //       return getDefaultReply(language);
 //   }
 // }
+
+
 
 
 
@@ -1231,7 +1410,7 @@ function hasPreviousPropertyContext(
 
   const lastAssistant = getLastAssistantMessage(messages);
 
-  return /\b(rent or buy|looking to rent|looking to buy|locality|area are you looking|which area|what area|which city|what city|monthly rental budget|rental budget|purchase budget|property type|configuration|bhk)\b/i.test(lastAssistant);
+  return /\b(rent or buy|looking to rent|looking to buy|locality|area are you looking|which area|what area|which city|what city|monthly rental budget|rental budget|purchase budget|property type|configuration|bhk|requirement summary|search now or save your requirement)\b/i.test(lastAssistant);
 }
 
 function detectIntent(
@@ -1328,7 +1507,7 @@ function extractTransaction(
 
 function extractBHK(text: string): string | null {
   const match = text.match(
-    /\b([1-6])\s*(?:bhk|bedrooms?|bed\s*rooms?)\b/i
+    /\b(5\+|[1-6])\s*(?:bhk|bedrooms?|bed\s*rooms?)\b/i
   );
 
   return match ? `${match[1]} BHK` : null;
@@ -1341,10 +1520,10 @@ function extractPropertyType(text: string): string | null {
   if (/\b(office|commercial space)\b/i.test(text)) return "Office";
   if (/\b(shop|showroom)\b/i.test(text)) return "Shop";
   if (/\b(plot|land)\b/i.test(text)) return "Plot";
-  if (/\b(flat|apartment)\b/i.test(text)) return "Apartment";
+  // Preserve the exact property category selected by the user.
+  if (/\bflat\b/i.test(text)) return "Flat";
+  if (/\bapartment\b/i.test(text)) return "Apartment";
   if (/\b(independent house|house)\b/i.test(text)) return "House";
-
-  if (extractBHK(text)) return "Apartment";
 
   return null;
 }
@@ -1453,13 +1632,13 @@ function isPropertySummaryPending(messages: ChatMessage[]): boolean {
 }
 
 function isPositiveConfirmation(message: string): boolean {
-  return /^(yes|yeah|yep|yup|ok|okay|sure|correct|confirmed|confirm|go ahead|please do|हो|हाँ|हां|ठीक है|बरोबर|होय|ठीक आहे)$/i.test(
+  return /^(yes|yeah|yep|yup|ok|okay|sure|correct|confirmed|confirm|go ahead|please do|हो|हाँ|हां|ठीक है|बरोबर|होय|ठीक आहे)[!. ]*$/i.test(
     message.trim()
   );
 }
 
 function isSearchOrSaveChoice(message: string): boolean {
-  return /^(search|search now|find|find properties|save|save it|save my requirement|save requirement)$/i.test(
+  return /^(search|search now|find|find properties|save|save it|save my requirement|save requirement)[!. ]*$/i.test(
     message.trim()
   );
 }
@@ -1483,6 +1662,7 @@ function getRequirement(
     budget: null,
   };
 
+  // Extract details from user messages.
   for (let i = 0; i < messages.length; i++) {
     const item = messages[i];
 
@@ -1536,6 +1716,101 @@ function getRequirement(
     }
   }
 
+  // Restore previously collected information from the summary.
+  for (let i = messages.length - 1; i >= 0; i--) {
+    const item = messages[i];
+
+    if (item.role !== "assistant") continue;
+
+    const summary = item.content;
+
+    if (!/requirement summary|your requirements|summary/i.test(summary)) {
+      continue;
+    }
+
+    const getSummaryValue = (labels: string[]): string | null => {
+      for (const label of labels) {
+        const escaped = label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+        const match = summary.match(
+          new RegExp(`(?:^|\\n)\\s*${escaped}\\s*:\\s*(.+)`, "i")
+        );
+
+        if (match?.[1]?.trim()) {
+          return match[1].trim();
+        }
+      }
+
+      return null;
+    };
+
+    const summaryTransaction = getSummaryValue([
+      "Transaction",
+      "लेन-देन",
+      "व्यवहार",
+    ]);
+
+    const summaryProperty = getSummaryValue([
+      "Property Type",
+      "Property",
+      "प्रॉपर्टी",
+    ]);
+
+    const summaryBhk = getSummaryValue(["BHK"]);
+
+    const summaryLocality = getSummaryValue([
+      "Locality",
+      "इलाका",
+      "परिसर",
+    ]);
+
+    const summaryCity = getSummaryValue([
+      "City",
+      "शहर",
+    ]);
+
+    const summaryBudget = getSummaryValue([
+      "Budget",
+      "बजट",
+    ]);
+
+    if (!requirement.transaction && summaryTransaction) {
+      requirement.transaction =
+        /rent|किराया|भाडे/i.test(summaryTransaction)
+          ? "rent"
+          : /buy|खरीद|खरेदी/i.test(summaryTransaction)
+            ? "buy"
+            : null;
+    }
+
+    if (!requirement.propertyType && summaryProperty) {
+      requirement.propertyType =
+        extractPropertyType(summaryProperty) || summaryProperty;
+    }
+
+    if (!requirement.bhk && summaryBhk) {
+      requirement.bhk = extractBHK(summaryBhk) || summaryBhk;
+    }
+
+    if (!requirement.locality && summaryLocality) {
+      requirement.locality = summaryLocality;
+    }
+
+    if (!requirement.city && summaryCity) {
+      requirement.city = summaryCity;
+    }
+
+    if (!requirement.budget && summaryBudget) {
+      requirement.budget =
+        extractBudget(summaryBudget) ||
+        extractPlainNumber(summaryBudget) ||
+        summaryBudget;
+    }
+
+    break;
+  }
+
+  // Recover a plain numerical budget answer.
   const lastAssistant = getLastAssistantMessage(messages);
 
   if (
@@ -1561,15 +1836,62 @@ const getPropertyReply = (
   const lastAssistant = getLastAssistantMessage(messages);
   const requirement = getRequirement(message, history);
 
+  // Confirmation after the requirement summary.
   if (
-    /\b(search now|save your requirement)\b/i.test(lastAssistant) &&
-    /\b(search|search now|save|save it|save my requirement)\b/i.test(message)
+    isPropertySummaryPending(messages) &&
+    isPositiveConfirmation(message)
   ) {
     return reply(
       language,
-      "Thank you for sharing your requirements! 😊 I will get back to you with my assistance and guide you through the next steps. Our team will help you with suitable property options and further information. Thank you for choosing Zerobriks!",
-      "अपनी आवश्यकताएँ साझा करने के लिए धन्यवाद! 😊 मैं आगे की प्रक्रिया में आपकी सहायता और मार्गदर्शन करूंगा। हमारी टीम आपको उपयुक्त प्रॉपर्टी विकल्प और आगे की जानकारी देने में मदद करेगी। Zerobriks चुनने के लिए धन्यवाद!",
-      "तुमच्या आवश्यकता शेअर केल्याबद्दल धन्यवाद! 😊 मी तुम्हाला पुढील प्रक्रियेत मदत आणि मार्गदर्शन करेन. आमची टीम तुम्हाला योग्य प्रॉपर्टी पर्याय आणि पुढील माहिती देण्यासाठी मदत करेल. Zerobriks निवडल्याबद्दल धन्यवाद!"
+      `Thank you for confirming your requirement! 😊
+
+Your property search preference is:
+
+Transaction: ${requirement.transaction === "rent" ? "Rent" : "Buy"}
+Property Type: ${requirement.propertyType}
+BHK: ${requirement.bhk || "Not specified"}
+Locality: ${requirement.locality}
+City: ${requirement.city}
+Budget: ${requirement.budget}
+
+Your requirement has been captured successfully. Live property search is not connected yet, so I cannot display verified available properties at this time. Our team can assist you with the next steps.`,
+      `अपनी आवश्यकता की पुष्टि करने के लिए धन्यवाद! 😊
+
+आपकी प्रॉपर्टी की आवश्यकता:
+
+लेन-देन: ${requirement.transaction === "rent" ? "किराया" : "खरीदना"}
+प्रॉपर्टी का प्रकार: ${requirement.propertyType}
+BHK: ${requirement.bhk || "निर्दिष्ट नहीं"}
+इलाका: ${requirement.locality}
+शहर: ${requirement.city}
+बजट: ${requirement.budget}
+
+आपकी आवश्यकता दर्ज कर ली गई है। लाइव प्रॉपर्टी सर्च अभी कनेक्ट नहीं है, इसलिए मैं फिलहाल उपलब्ध सत्यापित प्रॉपर्टी नहीं दिखा सकता। हमारी टीम आगे की प्रक्रिया में आपकी सहायता कर सकती है।`,
+      `तुमच्या आवश्यकतेची पुष्टी केल्याबद्दल धन्यवाद! 😊
+
+तुमची प्रॉपर्टीची आवश्यकता:
+
+व्यवहार: ${requirement.transaction === "rent" ? "भाडे" : "खरेदी"}
+प्रॉपर्टीचा प्रकार: ${requirement.propertyType}
+BHK: ${requirement.bhk || "नमूद केलेले नाही"}
+परिसर: ${requirement.locality}
+शहर: ${requirement.city}
+बजेट: ${requirement.budget}
+
+तुमची आवश्यकता नोंदवली आहे. लाईव्ह प्रॉपर्टी सर्च अद्याप जोडलेले नाही, त्यामुळे सध्या उपलब्ध सत्यापित प्रॉपर्टी दाखवता येणार नाहीत. आमची टीम पुढील प्रक्रियेत मदत करू शकते.`
+    );
+  }
+
+  // Save requirement choice.
+  if (
+    /\b(search now|save your requirement)\b/i.test(lastAssistant) &&
+    /\b(save|save it|save my requirement|save requirement)\b/i.test(message)
+  ) {
+    return reply(
+      language,
+      "Thank you for sharing your requirements! 😊 Your requirement details have been captured in this conversation. Live property search and lead-management actions are not fully connected yet. Our team can guide you through the next steps.",
+      "अपनी आवश्यकताएँ साझा करने के लिए धन्यवाद! 😊 आपकी जानकारी इस बातचीत में दर्ज कर ली गई है। लाइव प्रॉपर्टी सर्च और लीड मैनेजमेंट अभी पूरी तरह कनेक्ट नहीं हैं। हमारी टीम आगे की प्रक्रिया में आपकी सहायता कर सकती है।",
+      "तुमच्या आवश्यकता शेअर केल्याबद्दल धन्यवाद! 😊 तुमची माहिती या संभाषणात नोंदवली आहे. लाईव्ह प्रॉपर्टी सर्च आणि लीड मॅनेजमेंट अद्याप पूर्णपणे जोडलेले नाही. आमची टीम पुढील प्रक्रियेत मदत करू शकते."
     );
   }
 
@@ -1582,21 +1904,36 @@ const getPropertyReply = (
     );
   }
 
-  if (!requirement.locality) {
+  if (!requirement.propertyType) {
     return reply(
       language,
-      "Which locality or area are you looking for?",
-      "आप किस इलाके या लोकेशन में प्रॉपर्टी ढूंढ रहे हैं?",
-      "तुम्ही कोणत्या परिसरात किंवा लोकेशनमध्ये प्रॉपर्टी शोधत आहात?"
+      "What type of property are you looking for, such as a flat, apartment, villa, independent house or plot?",
+      "आप किस प्रकार की प्रॉपर्टी चाहते हैं, जैसे फ्लैट, अपार्टमेंट, विला, स्वतंत्र घर या प्लॉट?",
+      "तुम्हाला कोणत्या प्रकारची प्रॉपर्टी हवी आहे, जसे फ्लॅट, अपार्टमेंट, व्हिला, स्वतंत्र घर किंवा प्लॉट?"
     );
   }
 
-  if (!requirement.propertyType && !requirement.bhk) {
+  // Ask BHK separately for residential properties. Plots and commercial
+  // properties do not need a BHK configuration.
+  const bhkApplicableTypes = [
+    "Flat",
+    "Apartment",
+    "House",
+    "Villa",
+    "Row House",
+    "Penthouse",
+  ];
+
+  if (
+    requirement.propertyType &&
+    bhkApplicableTypes.includes(requirement.propertyType) &&
+    !requirement.bhk
+  ) {
     return reply(
       language,
-      "What type of property are you looking for, such as a flat, apartment, villa, house or plot?",
-      "आप किस प्रकार की प्रॉपर्टी चाहते हैं, जैसे फ्लैट, अपार्टमेंट, विला, घर या प्लॉट?",
-      "तुम्हाला कोणत्या प्रकारची प्रॉपर्टी हवी आहे, जसे फ्लॅट, अपार्टमेंट, व्हिला, घर किंवा प्लॉट?"
+      "What BHK configuration are you looking for? For example, 1 BHK, 2 BHK, 3 BHK, 4 BHK or 5+ BHK.",
+      "आपको कितने BHK का घर चाहिए? उदाहरण के लिए, 1 BHK, 2 BHK, 3 BHK, 4 BHK या 5+ BHK।",
+      "तुम्हाला किती BHK ची प्रॉपर्टी हवी आहे? उदाहरणार्थ, 1 BHK, 2 BHK, 3 BHK, 4 BHK किंवा 5+ BHK."
     );
   }
 
@@ -1619,24 +1956,30 @@ const getPropertyReply = (
   if (!requirement.city) {
     return reply(
       language,
-      `You need a ${requirement.bhk || requirement.propertyType} ${requirement.transaction === "rent" ? "rental" : "property"} in ${requirement.locality} with a budget of ${requirement.budget}. Which city?`,
-      `आपको ${requirement.locality} में ${requirement.bhk || requirement.propertyType} ${
-        requirement.transaction === "rent" ? "किराए पर" : "खरीदने के लिए"
-      } ${requirement.budget} के बजट में चाहिए। किस शहर में?`,
-      `तुम्हाला ${requirement.locality} येथे ${requirement.bhk || requirement.propertyType} ${
-        requirement.transaction === "rent" ? "भाड्याने" : "खरेदीसाठी"
-      } ${requirement.budget} बजेटमध्ये हवी आहे. कोणते शहर?`
+      "Which city are you looking in?",
+      "आप किस शहर में प्रॉपर्टी ढूंढ रहे हैं?",
+      "तुम्ही कोणत्या शहरात प्रॉपर्टी शोधत आहात?"
     );
   }
 
-  const property = requirement.bhk || requirement.propertyType;
+  if (!requirement.locality) {
+    return reply(
+      language,
+      `Which locality or area in ${requirement.city} do you prefer?`,
+      `${requirement.city} में आपको कौन-सा इलाका या लोकेशन पसंद है?`,
+      `${requirement.city} मध्ये तुम्हाला कोणता परिसर किंवा लोकेशन पसंत आहे?`
+    );
+  }
+
+  const property = requirement.propertyType;
 
   return reply(
     language,
     `Your requirement summary:
 
 Transaction: ${requirement.transaction === "rent" ? "Rent" : "Buy"}
-Property: ${property}
+Property Type: ${property}
+BHK: ${requirement.bhk || "Not specified"}
 Locality: ${requirement.locality}
 City: ${requirement.city}
 Budget: ${requirement.budget}
@@ -1645,7 +1988,8 @@ Would you like to search now or save your requirement?`,
     `आपकी आवश्यकता का सारांश:
 
 लेन-देन: ${requirement.transaction === "rent" ? "किराया" : "खरीदना"}
-प्रॉपर्टी: ${property}
+प्रॉपर्टी का प्रकार: ${property}
+BHK: ${requirement.bhk || "निर्दिष्ट नहीं"}
 इलाका: ${requirement.locality}
 शहर: ${requirement.city}
 बजट: ${requirement.budget}
@@ -1654,7 +1998,8 @@ Would you like to search now or save your requirement?`,
     `तुमच्या आवश्यकतांचा सारांश:
 
 व्यवहार: ${requirement.transaction === "rent" ? "भाडे" : "खरेदी"}
-प्रॉपर्टी: ${property}
+प्रॉपर्टीचा प्रकार: ${property}
+BHK: ${requirement.bhk || "नमूद केलेले नाही"}
 परिसर: ${requirement.locality}
 शहर: ${requirement.city}
 बजेट: ${requirement.budget}
@@ -1856,13 +2201,13 @@ const getOwnerReply = (
     return reply(
       language,
       "What type of property do you want to list? For example, Apartment, Flat, Villa, Independent House, Shop or Plot.",
-      "आप किस प्रकार की प्रॉपर्टी लिस्ट करना चाहते हैं? जैसे अपार्टमेंट, फ्लैट, विला, स्वतंत्र घर, दुकान या प्लॉट।",
-      "तुम्हाला कोणत्या प्रकारची प्रॉपर्टी लिस्ट करायची आहे? उदाहरणार्थ अपार्टमेंट, फ्लॅट, व्हिला, स्वतंत्र घर, दुकान किंवा प्लॉट."
+      "आप किस प्रकार की प्रॉपर्टी लिस्ट करना चाहते हैं?",
+      "तुम्हाला कोणत्या प्रकारची प्रॉपर्टी लिस्ट करायची आहे?"
     );
   }
 
   if (
-    ["Apartment", "House", "Villa", "Row House", "Penthouse"].includes(
+    ["Flat", "Apartment", "House", "Villa", "Row House", "Penthouse"].includes(
       requirement.propertyType
     ) &&
     !requirement.bhk
@@ -1870,8 +2215,8 @@ const getOwnerReply = (
     return reply(
       language,
       "How many BHK is your property? For example, 1 BHK, 2 BHK or 3 BHK.",
-      "आपकी प्रॉपर्टी कितने BHK की है? उदाहरण के लिए 1 BHK, 2 BHK या 3 BHK।",
-      "तुमची प्रॉपर्टी किती BHK ची आहे? उदाहरणार्थ 1 BHK, 2 BHK किंवा 3 BHK."
+      "आपकी प्रॉपर्टी कितने BHK की है?",
+      "तुमची प्रॉपर्टी किती BHK ची आहे?"
     );
   }
 
@@ -1889,14 +2234,14 @@ const getOwnerReply = (
       ? reply(
           language,
           "What is your expected selling price? You can enter an amount like 75 lakh or 7500000.",
-          "आपकी प्रॉपर्टी की अपेक्षित बिक्री कीमत कितनी है? जैसे 75 लाख या 7500000।",
-          "तुमच्या प्रॉपर्टीची अपेक्षित विक्री किंमत किती आहे? उदाहरणार्थ 75 लाख किंवा 7500000."
+          "आपकी प्रॉपर्टी की अपेक्षित बिक्री कीमत कितनी है?",
+          "तुमच्या प्रॉपर्टीची अपेक्षित विक्री किंमत किती आहे?"
         )
       : reply(
           language,
           "What is your expected monthly rent? You can enter an amount like 25000.",
-          "आपकी प्रॉपर्टी का अपेक्षित मासिक किराया कितना है? जैसे 25000।",
-          "तुमच्या प्रॉपर्टीचे अपेक्षित मासिक भाडे किती आहे? उदाहरणार्थ 25000."
+          "आपकी प्रॉपर्टी का अपेक्षित मासिक किराया कितना है?",
+          "तुमच्या प्रॉपर्टीचे अपेक्षित मासिक भाडे किती आहे?"
         );
   }
 
@@ -1904,13 +2249,13 @@ const getOwnerReply = (
     return reply(
       language,
       "When will your property be available? For example, Immediately, Next month or Currently occupied.",
-      "आपकी प्रॉपर्टी कब उपलब्ध होगी? उदाहरण के लिए तुरंत, अगले महीने या अभी किराएदार के साथ।",
-      "तुमची प्रॉपर्टी कधी उपलब्ध होईल? उदाहरणार्थ लगेच, पुढील महिन्यात किंवा सध्या भाडेकरू आहे."
+      "आपकी प्रॉपर्टी कब उपलब्ध होगी?",
+      "तुमची प्रॉपर्टी कधी उपलब्ध होईल?"
     );
   }
 
-  const property = requirement.bhk
-    ? `${requirement.bhk} ${requirement.propertyType}`
+  const property = requirement.propertyType
+    ? `${requirement.propertyType}${requirement.bhk ? ` (${requirement.bhk})` : ""}`
     : requirement.propertyType;
 
   const actionLabel =
@@ -1929,13 +2274,13 @@ const getOwnerReply = (
       !/\bare these details correct\b/i.test(lastAssistant) &&
       !/क्या ये जानकारी सही है|ही माहिती बरोबर आहे/i.test(lastAssistant)
     ) {
-      // Do not treat an unrelated "yes" as final confirmation.
+      // Do not treat an unrelated yes as final confirmation.
     } else {
       return reply(
         language,
         "Thank you! Your property details are ready for submission. This demo is not connected to the live property-listing service, so your property has not been published. Please use the official Zerobriks listing form to submit these details.",
-        "धन्यवाद! आपकी प्रॉपर्टी की जानकारी सबमिट करने के लिए तैयार है। यह डेमो लाइव प्रॉपर्टी लिस्टिंग सेवा से जुड़ा नहीं है, इसलिए आपकी प्रॉपर्टी प्रकाशित नहीं हुई है। कृपया जानकारी सबमिट करने के लिए आधिकारिक Zerobriks लिस्टिंग फॉर्म का उपयोग करें।",
-        "धन्यवाद! तुमच्या प्रॉपर्टीची माहिती सबमिट करण्यासाठी तयार आहे. हा डेमो लाईव्ह प्रॉपर्टी लिस्टिंग सेवेशी जोडलेला नाही, त्यामुळे तुमची प्रॉपर्टी प्रकाशित झालेली नाही. कृपया ही माहिती सबमिट करण्यासाठी अधिकृत Zerobriks लिस्टिंग फॉर्म वापरा."
+        "धन्यवाद! आपकी प्रॉपर्टी की जानकारी सबमिट करने के लिए तैयार है। यह डेमो लाइव प्रॉपर्टी लिस्टिंग सेवा से जुड़ा नहीं है, इसलिए आपकी प्रॉपर्टी प्रकाशित नहीं हुई है। कृपया आधिकारिक Zerobriks लिस्टिंग फॉर्म का उपयोग करें।",
+        "धन्यवाद! तुमच्या प्रॉपर्टीची माहिती सबमिट करण्यासाठी तयार आहे. हा डेमो लाईव्ह प्रॉपर्टी लिस्टिंग सेवेशी जोडलेला नाही, त्यामुळे तुमची प्रॉपर्टी प्रकाशित झालेली नाही. कृपया अधिकृत Zerobriks लिस्टिंग फॉर्म वापरा."
       );
     }
   }

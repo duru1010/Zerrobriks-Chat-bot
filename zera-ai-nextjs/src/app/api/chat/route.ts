@@ -76,7 +76,8 @@ function extractPropertySummary(reply: string) {
 
   const requirements = {
     transaction: getValue("Transaction"),
-    propertyType: getValue("Property"),
+    propertyType: getValue("Property Type") || getValue("Property"),
+    bhk: getValue("BHK"),
     locality: getValue("Locality"),
     city: getValue("City"),
     budget: getValue("Budget"),
