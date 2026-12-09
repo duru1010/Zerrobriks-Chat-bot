@@ -604,6 +604,13 @@ type Message = {
 
 type Language = "English" | "Hindi" | "Marathi";
 
+type RegistrationStep =
+  | "name"
+  | "mobile"
+  | "email"
+  | "language"
+  | "chat";
+
 const translations = {
   English: {
     welcome:
@@ -613,6 +620,13 @@ const translations = {
       `Thank you, ${name}! 😊 Please share your 10-digit mobile number.`,
     invalidMobile:
       "Please enter a valid 10-digit Indian mobile number.",
+    askEmail:
+      "Great! 😊 Please share your email address.",
+    invalidEmail:
+      "Please enter a valid email address.",
+    askLanguage:
+      "Thank you! 😊 Which language would you prefer for chatting with ZERA AI?",
+    selectLanguage: "Choose your preferred language",
     received: (name: string) =>
       `Thank you, ${name}! Your details have been received. 😊 How can I help you today? You can find a property, list your property, or learn more about Zerobriks.`,
     choose: "Choose what you'd like to do",
@@ -632,12 +646,14 @@ const translations = {
     ],
     namePlaceholder: "Enter your name...",
     mobilePlaceholder: "Enter 10-digit mobile number...",
+    emailPlaceholder: "Enter your email address...",
     messagePlaceholder: "Type your message...",
     footer: "AI can make mistakes. Verify important information.",
     note: "Your website content stays behind the chat.",
     launcher: "Chat with ZeroBriks",
     assistant: "Zerobriks Property Assistant",
     customerTyping: "Customer is typing",
+    registrationError: "Unable to save your details. Please try again.",
   },
 
   Hindi: {
@@ -648,6 +664,13 @@ const translations = {
       `धन्यवाद ${name}! 😊 कृपया अपना 10 अंकों का मोबाइल नंबर दर्ज करें।`,
     invalidMobile:
       "कृपया अपना सही 10 अंकों का भारतीय मोबाइल नंबर दर्ज करें।",
+    askEmail:
+      "बहुत अच्छा! 😊 कृपया अपना ईमेल एड्रेस दर्ज करें।",
+    invalidEmail:
+      "कृपया सही ईमेल एड्रेस दर्ज करें।",
+    askLanguage:
+      "धन्यवाद! 😊 आप ZERA AI से किस भाषा में बात करना पसंद करेंगे?",
+    selectLanguage: "अपनी पसंदीदा भाषा चुनें",
     received: (name: string) =>
       `धन्यवाद ${name}! आपकी जानकारी प्राप्त हो गई है। 😊 आज मैं आपकी क्या मदद कर सकता हूँ? आप प्रॉपर्टी खोज सकते हैं, अपनी प्रॉपर्टी लिस्ट कर सकते हैं या ज़ीरोब्रिक्स के बारे में जान सकते हैं।`,
     choose: "आप क्या करना चाहते हैं?",
@@ -667,12 +690,14 @@ const translations = {
     ],
     namePlaceholder: "अपना नाम दर्ज करें...",
     mobilePlaceholder: "10 अंकों का मोबाइल नंबर दर्ज करें...",
+    emailPlaceholder: "अपना ईमेल एड्रेस दर्ज करें...",
     messagePlaceholder: "अपना संदेश लिखें...",
     footer: "AI से गलती हो सकती है। महत्वपूर्ण जानकारी की पुष्टि करें।",
     note: "आपकी वेबसाइट की सामग्री चैट के पीछे सुरक्षित रहती है।",
     launcher: "ZERA AI से चैट करें",
     assistant: "ज़ीरोब्रिक्स प्रॉपर्टी असिस्टेंट",
     customerTyping: "ग्राहक टाइप कर रहा है",
+    registrationError: "आपकी जानकारी सेव नहीं हो सकी। कृपया दोबारा प्रयास करें।",
   },
 
   Marathi: {
@@ -683,6 +708,13 @@ const translations = {
       `धन्यवाद ${name}! 😊 कृपया तुमचा 10 अंकी मोबाइल नंबर टाका.`,
     invalidMobile:
       "कृपया तुमचा योग्य 10 अंकी भारतीय मोबाइल नंबर टाका.",
+    askEmail:
+      "छान! 😊 कृपया तुमचा ईमेल अ‍ॅड्रेस टाका.",
+    invalidEmail:
+      "कृपया योग्य ईमेल अ‍ॅड्रेस टाका.",
+    askLanguage:
+      "धन्यवाद! 😊 तुम्हाला ZERA AI सोबत कोणत्या भाषेत बोलायला आवडेल?",
+    selectLanguage: "तुमची आवडती भाषा निवडा",
     received: (name: string) =>
       `धन्यवाद ${name}! तुमची माहिती मिळाली आहे. 😊 आज मी तुम्हाला कशी मदत करू शकतो? तुम्ही प्रॉपर्टी शोधू शकता, तुमची प्रॉपर्टी लिस्ट करू शकता किंवा झिरोब्रिक्सबद्दल अधिक जाणून घेऊ शकता.`,
     choose: "तुम्हाला काय करायचे आहे?",
@@ -702,12 +734,14 @@ const translations = {
     ],
     namePlaceholder: "तुमचे नाव टाका...",
     mobilePlaceholder: "10 अंकी मोबाइल नंबर टाका...",
+    emailPlaceholder: "तुमचा ईमेल अ‍ॅड्रेस टाका...",
     messagePlaceholder: "तुमचा संदेश लिहा...",
     footer: "AI कडून चुका होऊ शकतात. महत्त्वाच्या माहितीची खात्री करा.",
     note: "तुमच्या वेबसाइटची सामग्री चॅटच्या मागे सुरक्षित राहते.",
     launcher: "ZERA AI शी चॅट करा",
     assistant: "झिरोब्रिक्स प्रॉपर्टी असिस्टंट",
     customerTyping: "ग्राहक टाइप करत आहे",
+    registrationError: "तुमची माहिती सेव्ह होऊ शकली नाही. कृपया पुन्हा प्रयत्न करा.",
   },
 };
 
@@ -728,9 +762,13 @@ export default function Home() {
   const [language, setLanguage] = useState<Language>("English");
   const [showQuickActions, setShowQuickActions] = useState(false);
 
+  // Customer registration information
   const [customerName, setCustomerName] = useState("");
   const [customerMobile, setCustomerMobile] = useState("");
-  const [step, setStep] = useState<"name" | "mobile" | "chat">("name");
+  const [customerEmail, setCustomerEmail] = useState("");
+
+  // Registration steps
+  const [step, setStep] = useState<RegistrationStep>("name");
 
   // MongoDB session information
   const [sessionId, setSessionId] = useState("");
@@ -738,6 +776,7 @@ export default function Home() {
 
   // Customer typing indicator
   const [isCustomerTyping, setIsCustomerTyping] = useState(false);
+
   const typingTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(
     null
   );
@@ -746,12 +785,12 @@ export default function Home() {
 
   const t = translations[language];
 
-  // Generate a unique session ID when the component loads.
+  // Generate unique session ID
   useEffect(() => {
     setSessionId(crypto.randomUUID());
   }, []);
 
-  // Clean up typing timer when component unmounts.
+  // Clean up typing timer
   useEffect(() => {
     return () => {
       if (typingTimeoutRef.current) {
@@ -760,7 +799,7 @@ export default function Home() {
     };
   }, []);
 
-  // Handle customer typing animation.
+  // Customer typing animation
   function handleInputChange(value: string) {
     setInput(value);
 
@@ -771,7 +810,6 @@ export default function Home() {
     if (value.trim().length > 0 && !loading) {
       setIsCustomerTyping(true);
 
-      // Hide indicator after the customer stops typing.
       typingTimeoutRef.current = setTimeout(() => {
         setIsCustomerTyping(false);
       }, 1500);
@@ -822,7 +860,7 @@ export default function Home() {
         behavior: "smooth",
       });
     }
-  }, [messages, loading, open]);
+  }, [messages, loading, open, step]);
 
   function changeLanguage(nextLanguage: Language) {
     setLanguage(nextLanguage);
@@ -839,6 +877,128 @@ export default function Home() {
         )
       );
     }
+  }
+
+  // Save customer registration after all four details are collected.
+  async function registerCustomer(nextLanguage: Language) {
+    if (loading) return;
+
+    if (!sessionId) {
+      setMessages(current => [
+        ...current,
+        {
+          id: crypto.randomUUID(),
+          role: "assistant",
+          content: "Please wait a moment and try again.",
+        },
+      ]);
+
+      return;
+    }
+
+    setLoading(true);
+    setLanguage(nextLanguage);
+
+    const languageMessage: Message = {
+      id: crypto.randomUUID(),
+      role: "user",
+      content: nextLanguage,
+    };
+
+    const receivedMessage: Message = {
+      id: crypto.randomUUID(),
+      role: "assistant",
+      content: translations[nextLanguage].received(customerName),
+    };
+
+    setMessages(current => [
+      ...current,
+      languageMessage,
+      receivedMessage,
+    ]);
+
+    try {
+      // Prepare registration messages.
+      // Mobile and email are stored in customer fields,
+      // not duplicated in the conversation history.
+      const initialMessages = [
+        ...messages,
+        languageMessage,
+        receivedMessage,
+      ]
+        .filter(message => {
+          if (message.role !== "user") return true;
+
+          const content = message.content.trim();
+
+          if (content === customerMobile) return false;
+          if (content === customerEmail) return false;
+
+          return true;
+        })
+        .map(({ role, content }) => ({
+          role,
+          content,
+        }));
+
+      // Save all four customer details in MongoDB.
+      const customerResponse = await fetch("/api/customer", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          sessionId,
+          name: customerName,
+          mobile: customerMobile,
+          email: customerEmail,
+          language: nextLanguage,
+          messages: initialMessages,
+        }),
+      });
+
+      const customerData = await customerResponse.json();
+
+      if (!customerResponse.ok || !customerData.success) {
+        throw new Error(
+          customerData.error || translations[nextLanguage].registrationError
+        );
+      }
+
+      if (!customerData.customerId) {
+        throw new Error(
+          "Customer was saved but customer ID was not returned."
+        );
+      }
+
+      // Registration successful.
+      setCustomerId(customerData.customerId);
+      setStep("chat");
+      setShowQuickActions(true);
+    } catch (error) {
+      console.error("Customer registration error:", error);
+
+      setMessages(current => [
+        ...current,
+        {
+          id: crypto.randomUUID(),
+          role: "assistant",
+          content:
+            error instanceof Error
+              ? error.message
+              : translations[nextLanguage].registrationError,
+        },
+      ]);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  // Language selection buttons
+  function selectPreferredLanguage(nextLanguage: Language) {
+    if (step !== "language" || loading) return;
+
+    void registerCustomer(nextLanguage);
   }
 
   async function send(text: string) {
@@ -892,7 +1052,7 @@ export default function Home() {
       return;
     }
 
-    // STEP 2: Collect customer mobile number.
+    // STEP 2: Collect mobile number.
     if (step === "mobile") {
       const cleanMobile = value.replace(/\D/g, "");
 
@@ -909,85 +1069,161 @@ export default function Home() {
         return;
       }
 
-      if (!sessionId) {
+      setCustomerMobile(cleanMobile);
+      setStep("email");
+
+      setMessages(current => [
+        ...current,
+        {
+          id: crypto.randomUUID(),
+          role: "assistant",
+          content: t.askEmail,
+        },
+      ]);
+
+      return;
+    }
+
+    // STEP 3: Collect and validate email address.
+    if (step === "email") {
+      const cleanEmail = value.trim().toLowerCase();
+
+      const emailRegex =
+        /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+      if (
+        !emailRegex.test(cleanEmail) ||
+        cleanEmail.length > 254
+      ) {
         setMessages(current => [
           ...current,
           {
             id: crypto.randomUUID(),
             role: "assistant",
-            content: "Please wait a moment and try again.",
+            content: t.invalidEmail,
           },
         ]);
 
         return;
       }
 
+      setCustomerEmail(cleanEmail);
+      setStep("language");
+
+      setMessages(current => [
+        ...current,
+        {
+          id: crypto.randomUUID(),
+          role: "assistant",
+          content: t.askLanguage,
+        },
+      ]);
+
+      return;
+    }
+
+    // STEP 4: Language is selected through the language buttons.
+    if (step === "language") {
+      const selectedLanguage = value.toLowerCase();
+
+      if (
+        selectedLanguage === "english" ||
+        selectedLanguage === "hindi" ||
+        selectedLanguage === "marathi"
+      ) {
+        const nextLanguage =
+          selectedLanguage === "english"
+            ? "English"
+            : selectedLanguage === "hindi"
+              ? "Hindi"
+              : "Marathi";
+
+        // Remove typed language message because the selection
+        // is handled by the language buttons.
+        setMessages(current =>
+          current.filter(message => message.id !== userMessage.id)
+        );
+
+        void registerCustomer(nextLanguage);
+        return;
+      }
+
+      setMessages(current => [
+        ...current,
+        {
+          id: crypto.randomUUID(),
+          role: "assistant",
+          content: t.askLanguage,
+        },
+      ]);
+
+      return;
+    }
+
+    // STEP 5: Existing chatbot API integration.
+    if (step === "chat") {
+      setShowQuickActions(false);
       setLoading(true);
 
-      const receivedMessage: Message = {
-        id: crypto.randomUUID(),
-        role: "assistant",
-        content: t.received(customerName),
-      };
-
       try {
-        // Save initial registration conversation.
-        // The mobile number is saved in customers,
-        // not duplicated in the conversation messages.
-        const initialMessages = [...next, receivedMessage]
-          .filter(message => {
-            const digits = message.content.replace(/\D/g, "");
+        if (!sessionId || !customerId) {
+          throw new Error(
+            "Your customer session is missing. Please restart the chat."
+          );
+        }
 
-            return !(
-              message.role === "user" &&
-              digits === cleanMobile
-            );
+        // Preserve existing conversation history.
+        const history = next
+          .slice(0, -1)
+          .filter(message => {
+            if (message.content === customerName) return false;
+
+            if (message.content === customerMobile) return false;
+
+            if (message.content === customerEmail) return false;
+
+            return true;
           })
+          .slice(-20)
           .map(({ role, content }) => ({
             role,
             content,
           }));
 
-        const customerResponse = await fetch("/api/customer", {
+        const res = await fetch("/api/chat", {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
           },
           body: JSON.stringify({
-            sessionId,
-            name: customerName,
-            mobile: cleanMobile,
+            message: value,
+            history,
             language,
-            messages: initialMessages,
+            sessionId,
+            customerId,
           }),
         });
 
-        const customerData = await customerResponse.json();
+        const data = await res.json();
 
-        if (!customerResponse.ok || !customerData.success) {
+        if (!res.ok) {
           throw new Error(
-            customerData.error ||
-              "Unable to save customer details."
+            data.error || "Something went wrong."
           );
         }
 
-        if (!customerData.customerId) {
-          throw new Error(
-            "Customer was saved but customer ID was not returned."
-          );
-        }
-
-        setCustomerMobile(cleanMobile);
-        setCustomerId(customerData.customerId);
-        setStep("chat");
-        setShowQuickActions(true);
+        setMode(data.mode || "demo");
 
         setMessages(current => [
           ...current,
-          receivedMessage,
+          {
+            id: crypto.randomUUID(),
+            role: "assistant",
+            content: data.reply,
+          },
         ]);
       } catch (error) {
-        console.error("Customer registration error:", error);
+        console.error("Chat API error:", error);
 
         setMessages(current => [
           ...current,
@@ -997,94 +1233,12 @@ export default function Home() {
             content:
               error instanceof Error
                 ? error.message
-                : "Unable to save your details. Please try again.",
+                : "Please try again.",
           },
         ]);
       } finally {
         setLoading(false);
       }
-
-      return;
-    }
-
-    // STEP 3: Send messages to chatbot API.
-    setShowQuickActions(false);
-    setLoading(true);
-
-    try {
-      if (!sessionId || !customerId) {
-        throw new Error(
-          "Your customer session is missing. Please restart the chat."
-        );
-      }
-
-      // Keep previous conversation messages, but do not send
-      // customer name or mobile number to the AI conversation.
-      const history = next
-        .slice(0, -1)
-        .filter(message => {
-          if (message.content === customerName) return false;
-
-          const digits = message.content.replace(/\D/g, "");
-
-          if (digits && digits === customerMobile) return false;
-
-          return true;
-        })
-        .slice(-20)
-        .map(({ role, content }) => ({
-          role,
-          content,
-        }));
-
-      const res = await fetch("/api/chat", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          message: value,
-          history,
-          language,
-          sessionId,
-          customerId,
-        }),
-      });
-
-      const data = await res.json();
-
-      if (!res.ok) {
-        throw new Error(
-          data.error || "Something went wrong."
-        );
-      }
-
-      setMode(data.mode || "demo");
-
-      setMessages(current => [
-        ...current,
-        {
-          id: crypto.randomUUID(),
-          role: "assistant",
-          content: data.reply,
-        },
-      ]);
-    } catch (error) {
-      console.error("Chat API error:", error);
-
-      setMessages(current => [
-        ...current,
-        {
-          id: crypto.randomUUID(),
-          role: "assistant",
-          content:
-            error instanceof Error
-              ? error.message
-              : "Please try again.",
-        },
-      ]);
-    } finally {
-      setLoading(false);
     }
   }
 
@@ -1093,6 +1247,7 @@ export default function Home() {
     void send(input);
   }
 
+  // Restart registration and conversation.
   function restart() {
     clearCustomerTyping();
 
@@ -1106,10 +1261,14 @@ export default function Home() {
 
     setInput("");
     setShowQuickActions(false);
+
     setCustomerName("");
     setCustomerMobile("");
+    setCustomerEmail("");
     setCustomerId("");
+
     setSessionId(crypto.randomUUID());
+
     setStep("name");
     setMode("demo");
   }
@@ -1118,8 +1277,6 @@ export default function Home() {
     <main className="widget-demo-page">
       <div className="widget-note">
         <span className="note-mark">Z</span>
-
-        
       </div>
 
       {open && (
@@ -1220,6 +1377,50 @@ export default function Home() {
               </div>
             ))}
 
+            {/* Preferred language selection */}
+            {step === "language" && !loading && (
+              <div className="widget-quick-actions">
+                <p>{t.selectLanguage}</p>
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    selectPreferredLanguage("English")
+                  }
+                >
+                  <span>🇬🇧</span>
+                  <b>English</b>
+                  <small>Continue in English</small>
+                  <i>›</i>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    selectPreferredLanguage("Hindi")
+                  }
+                >
+                  <span>🇮🇳</span>
+                  <b>हिन्दी</b>
+                  <small>हिंदी में जारी रखें</small>
+                  <i>›</i>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    selectPreferredLanguage("Marathi")
+                  }
+                >
+                  <span>🇮🇳</span>
+                  <b>मराठी</b>
+                  <small>मराठीत पुढे जा</small>
+                  <i>›</i>
+                </button>
+              </div>
+            )}
+
+            {/* Existing quick actions */}
             {showQuickActions && step === "chat" && (
               <div className="widget-quick-actions">
                 <p>{t.choose}</p>
@@ -1271,7 +1472,7 @@ export default function Home() {
             </div>
           )}
 
-          {/* Customer typing indicator - bottom right */}
+          {/* Customer typing indicator */}
           {isCustomerTyping && !loading && (
             <div
               className="customer-typing"
@@ -1293,26 +1494,47 @@ export default function Home() {
           >
             <input
               value={input}
-              onChange={e => handleInputChange(e.target.value)}
+              onChange={e =>
+                handleInputChange(e.target.value)
+              }
               placeholder={
                 step === "name"
                   ? t.namePlaceholder
                   : step === "mobile"
                     ? t.mobilePlaceholder
-                    : t.messagePlaceholder
+                    : step === "email"
+                      ? t.emailPlaceholder
+                      : step === "language"
+                        ? t.selectLanguage
+                        : t.messagePlaceholder
               }
               aria-label="Type your message"
-              maxLength={step === "mobile" ? 10 : 4000}
-              type={step === "mobile" ? "tel" : "text"}
+              maxLength={
+                step === "mobile"
+                  ? 10
+                  : step === "email"
+                    ? 254
+                    : 4000
+              }
+              type={
+                step === "mobile"
+                  ? "tel"
+                  : step === "email"
+                    ? "email"
+                    : "text"
+              }
+              disabled={step === "language" || loading}
             />
 
-            <button
-              type="submit"
-              disabled={!input.trim() || loading}
-              aria-label="Send message"
-            >
-              ➤
-            </button>
+            {step !== "language" && (
+              <button
+                type="submit"
+                disabled={!input.trim() || loading}
+                aria-label="Send message"
+              >
+                ➤
+              </button>
+            )}
           </form>
 
           <footer className="widget-footer">
@@ -1347,3 +1569,4 @@ export default function Home() {
     </main>
   );
 }
+

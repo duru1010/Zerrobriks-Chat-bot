@@ -1,3 +1,4 @@
+
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap');
 
 /* =====================================
@@ -159,9 +160,9 @@ button {
   right: 25px;
   bottom: 99px;
   z-index: 10000;
-  width: 370px;
-  height: min(620px, calc(100vh - 125px));
-  min-height: 430px;
+  width: 450px;
+  height: min(780px, calc(100vh - 125px));
+  min-height: 550px;
   background: #fff;
   border: 1px solid #e9e2d8;
   border-radius: 18px;
@@ -780,12 +781,12 @@ button {
 
 @media(max-width:480px) {
   .zera-widget {
-    right: 10px;
-    bottom: 82px;
-    width: calc(100vw - 20px);
-    height: min(680px, calc(100dvh - 100px));
-    min-height: 390px;
-    border-radius: 16px;
+    right: 8px;
+    bottom: 78px;
+    width: calc(100vw - 16px);
+    height: calc(100dvh - 95px);
+    min-height: 0;
+    border-radius: 18px;
   }
 
   .zera-launcher {
@@ -835,8 +836,6 @@ button {
 
 /* =========================================
    ZERA AI ADMIN PANEL — REFERENCE LAYOUT
-   Preserves Zera AI colors (#731311, #C5A04D,
-   #FAF7F2, #30231F) + reference card/pill layout
 ========================================= */
 
 .admin-shell {
@@ -846,8 +845,6 @@ button {
   color: #30231F;
   font-family: 'DM Sans', Arial, Helvetica, sans-serif;
 }
-
-/* Sidebar */
 
 .admin-shell .admin-sidebar {
   width: 264px;
@@ -1106,7 +1103,7 @@ button {
   transform: none;
 }
 
-/* Stat cards (4-column reference rhythm) */
+/* Stat cards */
 
 .admin-stats-grid {
   display: grid;
@@ -1189,7 +1186,7 @@ button {
   letter-spacing: 0.2px;
 }
 
-/* Search inputs (pill bar) */
+/* Search inputs */
 
 .admin-content input[type="search"] {
   width: 100%;
@@ -1212,7 +1209,7 @@ button {
   box-shadow: 0 0 0 3px rgba(197, 160, 77, 0.18);
 }
 
-/* Customer table as clean horizontal row cards */
+/* Customer table */
 
 .admin-quick-section table {
   width: 100%;
@@ -1482,7 +1479,6 @@ button {
 
 /* =====================================================
    ZERA AI - ADMIN CONVERSATION INBOX
-   Chatbot styling above this section is unchanged.
 ===================================================== */
 
 .conversation-layout {
@@ -1880,6 +1876,7 @@ button {
     padding: 17px 12px;
   }
 }
+
 /* =========================================
    REQUIREMENTS FILTER & STATUS SELECT PILLS
 ========================================= */
@@ -1919,6 +1916,7 @@ button {
 }
 
 /* Row-level status dropdowns inside the requirements table */
+
 .admin-quick-section table select {
   min-height: 32px;
   padding: 5px 30px 5px 13px;
@@ -1941,6 +1939,7 @@ button {
   border-color: #731311;
   box-shadow: 0 0 0 3px rgba(115, 19, 17, 0.12);
 }
+
 /* =========================================
    CREATE FOLLOW-UP & ADMIN FORM CONTROLS
 ========================================= */
@@ -2002,6 +2001,7 @@ button {
 }
 
 /* Primary "+ Create Follow-up" pill button */
+
 .admin-quick-section form button[type="submit"],
 .admin-quick-section button[type="submit"] {
   flex: 0 0 auto;
@@ -2024,6 +2024,7 @@ button {
   transform: translateY(-1px);
   box-shadow: 0 6px 16px rgba(115, 19, 17, 0.32);
 }
+
 /* =========================================
    CREATE FOLLOW-UP INPUTS & DATE PICKER FIX
 ========================================= */
@@ -2056,6 +2057,7 @@ button {
 }
 
 /* Fix dd-mm-yyyy --:-- datetime-local inner alignment & calendar icon */
+
 .admin-quick-section input[type="datetime-local"],
 .admin-quick-section input[type="date"],
 .admin-quick-section input[type="time"] {
@@ -2116,6 +2118,7 @@ button {
 }
 
 /* Primary "+ Create Follow-up" pill button */
+
 .admin-quick-section form button,
 .admin-quick-section > div:has(input:not([type="search"])) > button {
   flex: 0 0 auto;
@@ -2137,11 +2140,14 @@ button {
 .admin-quick-section > div:has(input:not([type="search"])) > button:hover {
   transform: translateY(-1px);
   box-shadow: 0 6px 16px rgba(115, 19, 17, 0.32);
-}/* =========================================
+}
+
+/* =========================================
    GLASSMORPHIC CONVERSATION CARDS & SELECTED STATE
 ========================================= */
 
-/* Soft layered backdrop behind glass cards so blur has depth */
+/* Soft layered backdrop behind glass cards */
+
 .admin-quick-section .space-y-3 {
   position: relative;
   display: grid;
@@ -2156,6 +2162,7 @@ button {
 }
 
 /* Base glassmorphic card */
+
 .admin-quick-section .space-y-3 > button {
   position: relative;
   display: flex;
@@ -2180,6 +2187,7 @@ button {
 }
 
 /* Hover glass lift */
+
 .admin-quick-section .space-y-3 > button:hover {
   transform: translateY(-3px);
   background: rgba(255, 255, 255, 0.82);
@@ -2189,7 +2197,8 @@ button {
     inset 0 1px 0 rgba(255, 255, 255, 0.95);
 }
 
-/* SELECTED / ACTIVE CARD STATE (supports .active, .selected, .border-blue-500, or aria-pressed="true") */
+/* SELECTED / ACTIVE CARD STATE */
+
 .admin-quick-section .space-y-3 > button.active,
 .admin-quick-section .space-y-3 > button.selected,
 .admin-quick-section .space-y-3 > button.border-blue-500,
@@ -2207,7 +2216,8 @@ button {
   transform: translateY(-2px);
 }
 
-/* Gold-to-crimson accent bar along top edge */
+/* Gold-to-crimson accent bar */
+
 .admin-quick-section .space-y-3 > button::before {
   content: "";
   position: absolute;
@@ -2233,7 +2243,8 @@ button {
   opacity: 1;
 }
 
-/* "Selected" pill indicator on the active card */
+/* "Selected" pill indicator */
+
 .admin-quick-section .space-y-3 > button.active::after,
 .admin-quick-section .space-y-3 > button.selected::after,
 .admin-quick-section .space-y-3 > button.border-blue-500::after,
@@ -2252,7 +2263,8 @@ button {
   box-shadow: 0 3px 10px rgba(115, 19, 17, 0.25);
 }
 
-/* Glass preview snippet inside each card */
+/* Glass preview snippet */
+
 .admin-quick-section .space-y-3 > button > p,
 .admin-quick-section .space-y-3 > button > div:nth-child(2) {
   margin: 0;
@@ -2284,6 +2296,7 @@ button {
 }
 
 /* Bottom metadata row */
+
 .admin-quick-section .space-y-3 > button > div:last-child {
   display: flex;
   align-items: center;
@@ -2295,6 +2308,7 @@ button {
   font-weight: 700;
   color: #731311;
 }
+
 /* =========================================
    CONVERSATION DETAIL THREAD & CONTRAST FIX
 ========================================= */
@@ -2310,13 +2324,15 @@ button {
 }
 
 /* Message row container */
+
 .admin-quick-section .max-h-\[650px\] > div > div {
   border-radius: 14px;
   padding: 14px 16px;
   box-shadow: 0 3px 10px rgba(48, 35, 31, 0.05);
 }
 
-/* ZERA AI / Assistant bubble: high-contrast light text on crimson */
+/* ZERA AI / Assistant bubble */
+
 .admin-quick-section .max-h-\[650px\] > div > div.bg-blue-600,
 .admin-quick-section .max-h-\[650px\] [class*="bg-[#731311]"],
 .admin-quick-section .max-h-\[650px\] [class*="bg-red"] {
@@ -2331,7 +2347,8 @@ button {
   color: #FFFDF9 !important;
 }
 
-/* Customer / User bubble: crisp white card with dark ink */
+/* Customer / User bubble */
+
 .admin-quick-section .max-h-\[650px\] > div > div:not(.bg-blue-600):not([class*="bg-[#731311]"]):not([class*="bg-red"]) {
   background: #FFFFFF !important;
   color: #30231F !important;
@@ -2341,6 +2358,7 @@ button {
 .admin-quick-section .max-h-\[650px\] > div > div:not(.bg-blue-600):not([class*="bg-[#731311]"]):not([class*="bg-red"]) * {
   color: #30231F;
 }
+
 /* =========================================
    ADMIN LOGIN — PROPER ALIGNMENT & AUTOFILL FIX
 ========================================= */
@@ -2364,7 +2382,8 @@ body > div:not(.admin-shell):not(.zera-widget):not(.widget-demo-page):has(input[
   gap: 6px;
 }
 
-/* Keep brand badge, title, and subtitle cleanly separated */
+/* Brand badge, title, and subtitle */
+
 main:has(input[type="password"]) h1 {
   margin: 4px 0 0;
   font-family: 'Manrope', sans-serif;
@@ -2399,7 +2418,8 @@ main:has(input[type="password"]) h2 + p {
   color: #7E7166;
 }
 
-/* Stack form fields cleanly in one column */
+/* Stack form fields */
+
 main:has(input[type="password"]) form {
   display: flex;
   flex-direction: column;
@@ -2408,7 +2428,8 @@ main:has(input[type="password"]) form {
   width: 100%;
 }
 
-/* Ensure every label stacks label text above its control */
+/* Labels */
+
 main:has(input[type="password"]) label {
   display: flex;
   flex-direction: column;
@@ -2422,6 +2443,7 @@ main:has(input[type="password"]) label {
 }
 
 /* Full-width Email & Password inputs */
+
 main:has(input[type="password"]) input[type="email"],
 main:has(input[type="password"]) input[type="password"],
 main:has(input[type="password"]) input[type="text"] {
@@ -2439,7 +2461,8 @@ main:has(input[type="password"]) input[type="text"] {
   transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-/* Match Chrome autofill background to warm cream */
+/* Chrome autofill */
+
 main:has(input[type="password"]) input:-webkit-autofill,
 main:has(input[type="password"]) input:-webkit-autofill:hover,
 main:has(input[type="password"]) input:-webkit-autofill:focus {
@@ -2459,7 +2482,8 @@ main:has(input[type="password"]) input:focus {
   box-shadow: 0 0 0 3px rgba(197, 160, 77, 0.22);
 }
 
-/* Password input + Show button aligned side-by-side on a single row */
+/* Password input + Show button */
+
 main:has(input[type="password"]) form > div:has(input[type="password"]),
 main:has(input[type="password"]) form > div:has(input[type="text"]),
 main:has(input[type="password"]) label:has(input[type="password"]) > div,
@@ -2492,6 +2516,7 @@ main:has(input[type="password"]) button[type="button"]:hover {
 }
 
 /* Primary Sign In pill button */
+
 main:has(input[type="password"]) button[type="submit"],
 main:has(input[type="password"]) form > button:last-of-type {
   width: 100%;

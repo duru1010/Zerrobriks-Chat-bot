@@ -19,6 +19,7 @@ type ConversationDocument = {
   customerId: unknown;
   customerName: string;
   mobile: string;
+  email: string;
   language: string;
   messages: ConversationMessage[];
   createdAt: Date;
@@ -48,8 +49,9 @@ export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
 
-    const { sessionId, name, mobile, language } = body;
+    const { sessionId, name, mobile, email, language } = body;
 
+    // Validate required fields
     if (
       typeof sessionId !== "string" ||
       !sessionId.trim() ||
@@ -65,9 +67,14 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    const cleanSessionId = sessionId.trim();
     const cleanName = name.trim();
     const cleanMobile = mobile.replace(/\D/g, "");
 
+    const cleanEmail =
+      typeof email === "string" ? email.trim().toLowerCase() : "";
+
+    // Validate name
     if (cleanName.length < 2 || cleanName.length > 100) {
       return NextResponse.json(
         { success: false, error: "Please enter a valid name." },
@@ -75,6 +82,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    // Validate mobile
     if (!/^[6-9]\d{9}$/.test(cleanMobile)) {
       return NextResponse.json(
         { success: false, error: "Please enter a valid mobile number." },
@@ -82,6 +90,19 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    // Validate email only when provided
+    if (
+      cleanEmail &&
+      (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(cleanEmail) ||
+        cleanEmail.length > 254)
+    ) {
+      return NextResponse.json(
+        { success: false, error: "Please enter a valid email address." },
+        { status: 400 }
+      );
+    }
+
+    // Validate preferred language
     const validLanguages = ["English", "Hindi", "Marathi"];
 
     const selectedLanguage =
@@ -93,11 +114,11 @@ export async function POST(request: NextRequest) {
     const db = await getDatabase();
 
     const customers = db.collection("customers");
+
     const conversations =
       db.collection<ConversationDocument>("conversations");
 
     const currentTime = new Date();
-    const cleanSessionId = sessionId.trim();
 
     // Save customer details
     await customers.updateOne(
@@ -107,6 +128,7 @@ export async function POST(request: NextRequest) {
           sessionId: cleanSessionId,
           name: cleanName,
           mobile: cleanMobile,
+          email: cleanEmail,
           language: selectedLanguage,
           updatedAt: currentTime,
         },
@@ -140,6 +162,7 @@ export async function POST(request: NextRequest) {
         customerId: customer._id,
         customerName: cleanName,
         mobile: cleanMobile,
+        email: cleanEmail,
         language: selectedLanguage,
         updatedAt: currentTime,
       },
@@ -170,7 +193,6 @@ export async function POST(request: NextRequest) {
       sessionId: cleanSessionId,
       customerId: customer._id.toString(),
     });
-
   } catch (error) {
     console.error("CUSTOMER API ERROR:", error);
 

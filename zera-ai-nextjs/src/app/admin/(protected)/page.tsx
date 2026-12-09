@@ -58,7 +58,7 @@ export default async function AdminDashboard() {
         <div>
           <p className="admin-eyebrow">OVERVIEW</p>
           <h1>Dashboard</h1>
-          <p>Monitor your ZERA AI chatbot operations.</p>
+          <p>Monitor your Zerobriks AI chatbot operations.</p>
         </div>
         <span className="admin-live-status">● Live database</span>
       </div>
