@@ -2537,3 +2537,1322 @@ main:has(input[type="password"]) form > button:last-of-type:hover {
   transform: translateY(-1px);
   box-shadow: 0 8px 22px rgba(115, 19, 17, 0.34);
 }
+
+/* =========================================
+   ZERA AI - MOBILE RESPONSIVE DESIGN
+   ========================================= */
+
+/* Prevent horizontal overflow */
+html,
+body {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+/* Main chatbot page */
+.widget-demo-page {
+  width: 100%;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* Chat widget desktop */
+.zera-widget {
+  width: min(420px, calc(100vw - 32px));
+  max-height: min(720px, calc(100dvh - 100px));
+  display: flex;
+  flex-direction: column;
+}
+
+/* Header */
+.widget-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.widget-title {
+  flex: 1;
+  min-width: 0;
+}
+
+.widget-title strong,
+.widget-title span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.widget-controls {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.widget-controls select {
+  max-width: 105px;
+  min-width: 75px;
+}
+
+/* Messages */
+.widget-messages {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  scroll-behavior: smooth;
+  overflow-wrap: anywhere;
+}
+
+.widget-message {
+  max-width: 100%;
+}
+
+.widget-message-body {
+  min-width: 0;
+  max-width: min(85%, 320px);
+}
+
+.widget-bubble {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+/* Quick action cards */
+.widget-quick-actions {
+  width: 100%;
+  max-width: 100%;
+}
+
+.widget-quick-actions button {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.widget-quick-actions button b,
+.widget-quick-actions button small {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Suggestions */
+.widget-suggestions {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  max-width: 100%;
+  padding: 8px 2px;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+}
+
+.widget-suggestions button {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+/* Message input */
+.widget-composer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.widget-composer input {
+  flex: 1;
+  width: 0;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  font-size: 16px;
+}
+
+.widget-composer button {
+  flex-shrink: 0;
+}
+
+/* Footer */
+.widget-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.widget-footer span,
+.widget-footer b {
+  overflow-wrap: anywhere;
+}
+
+/* Launcher */
+.zera-launcher {
+  max-width: calc(100vw - 24px);
+}
+
+/* =========================================
+   TABLETS
+   ========================================= */
+
+@media (max-width: 768px) {
+  .zera-widget {
+    width: min(400px, calc(100vw - 28px));
+    max-height: calc(100dvh - 100px);
+  }
+
+  .widget-header {
+    gap: 8px;
+  }
+
+  .widget-controls {
+    gap: 4px;
+  }
+
+  .widget-message-body {
+    max-width: 88%;
+  }
+}
+
+/* =========================================
+   MOBILE PHONES
+   ========================================= */
+
+@media (max-width: 600px) {
+  .widget-demo-page {
+    min-height: 100dvh;
+  }
+
+  .zera-widget {
+    position: fixed;
+    z-index: 9999;
+
+    /* Full-screen mobile chat */
+    inset: 0;
+
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+
+    max-width: 100%;
+    max-height: 100dvh;
+
+    border-radius: 0;
+    margin: 0;
+    padding: 0;
+
+    box-sizing: border-box;
+  }
+
+  .widget-header {
+    flex-shrink: 0;
+    padding: 12px 14px;
+    gap: 7px;
+  }
+
+  .widget-avatar {
+    flex-shrink: 0;
+  }
+
+  .widget-title {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .widget-title strong {
+    font-size: 14px;
+  }
+
+  .widget-title span {
+    font-size: 11px;
+  }
+
+  .widget-controls select {
+    max-width: 85px;
+    min-width: 65px;
+    font-size: 12px;
+  }
+
+  .widget-controls button {
+    flex-shrink: 0;
+    min-width: 30px;
+  }
+
+  .widget-status {
+    flex-shrink: 0;
+    padding: 9px 12px;
+    font-size: 11px;
+    gap: 6px;
+  }
+
+  .widget-messages {
+    flex: 1;
+    min-height: 0;
+    padding: 14px 12px;
+  }
+
+  .widget-date {
+    font-size: 10px;
+    text-align: center;
+  }
+
+  .widget-message {
+    gap: 7px;
+    margin-bottom: 12px;
+  }
+
+  .widget-message-body {
+    max-width: 88%;
+  }
+
+  .widget-bubble {
+    font-size: 14px;
+    line-height: 1.5;
+    padding: 10px 12px;
+  }
+
+  .widget-message small {
+    font-size: 9px;
+  }
+
+  /* Quick action buttons */
+  .widget-quick-actions {
+    margin: 12px 0;
+    padding: 0;
+  }
+
+  .widget-quick-actions p {
+    font-size: 14px;
+    margin-bottom: 10px;
+  }
+
+  .widget-quick-actions button {
+    padding: 12px;
+    gap: 8px;
+    margin-bottom: 8px;
+    min-height: 55px;
+  }
+
+  .widget-quick-actions button b {
+    font-size: 13px;
+  }
+
+  .widget-quick-actions button small {
+    font-size: 11px;
+  }
+
+  /* Language selection */
+  .widget-quick-actions button span {
+    flex-shrink: 0;
+  }
+
+  /* Suggestions */
+  .widget-suggestions {
+    flex-shrink: 0;
+    padding: 9px 12px;
+    gap: 7px;
+  }
+
+  .widget-suggestions button {
+    font-size: 11px;
+    padding: 8px 11px;
+  }
+
+  /* Typing indicator */
+  .customer-typing {
+    flex-shrink: 0;
+    padding: 5px 12px;
+    font-size: 11px;
+  }
+
+  /* Composer */
+  .widget-composer {
+    flex-shrink: 0;
+    padding: 10px 12px;
+    gap: 8px;
+
+    padding-bottom: max(10px, env(safe-area-inset-bottom));
+  }
+
+  .widget-composer input {
+    font-size: 16px;
+    min-height: 44px;
+    padding: 10px 12px;
+  }
+
+  .widget-composer button {
+    min-width: 42px;
+    min-height: 42px;
+  }
+
+  /* Footer */
+  .widget-footer {
+    flex-shrink: 0;
+    padding: 7px 12px;
+    padding-bottom: max(7px, env(safe-area-inset-bottom));
+    gap: 5px;
+  }
+
+  .widget-footer span {
+    font-size: 9px;
+  }
+
+  .widget-footer b {
+    font-size: 9px;
+  }
+
+  /* Hide launcher while full-screen chat is open */
+  .zera-launcher.launcher-open {
+    display: none;
+  }
+}
+
+/* =========================================
+   SMALL MOBILE PHONES
+   ========================================= */
+
+@media (max-width: 360px) {
+  .widget-header {
+    padding: 10px;
+    gap: 5px;
+  }
+
+  .widget-title strong {
+    font-size: 12px;
+  }
+
+  .widget-controls {
+    gap: 2px;
+  }
+
+  .widget-controls select {
+    max-width: 72px;
+    min-width: 58px;
+    font-size: 11px;
+  }
+
+  .widget-controls button {
+    min-width: 27px;
+    padding: 3px;
+  }
+
+  .widget-messages {
+    padding: 10px;
+  }
+
+  .widget-bubble {
+    font-size: 13px;
+  }
+
+  .widget-quick-actions button {
+    padding: 10px;
+  }
+
+  .widget-footer span,
+  .widget-footer b {
+    font-size: 8px;
+  }
+}
+
+/* =========================================
+   LANDSCAPE MOBILE
+   ========================================= */
+
+@media (max-width: 900px) and (max-height: 500px) {
+  .zera-widget {
+    max-height: 100dvh;
+  }
+
+  .widget-header {
+    padding-top: 6px;
+    padding-bottom: 6px;
+  }
+
+  .widget-status {
+    padding-top: 5px;
+    padding-bottom: 5px;
+  }
+
+  .widget-messages {
+    padding-top: 8px;
+    padding-bottom: 8px;
+  }
+
+  .widget-footer {
+    padding-top: 4px;
+    padding-bottom: 4px;
+  }
+}
+
+/* Prevent accidental input zoom on iOS */
+@supports (-webkit-touch-callout: none) {
+  .widget-composer input {
+    font-size: 16px;
+  }
+}
+
+/* =========================================
+   ZERA AI — FINAL RESPONSIVE OVERRIDES
+   Preserves existing design and theme
+========================================= */
+
+html,
+body {
+  width: 100%;
+  max-width: 100%;
+  min-height: 100%;
+  overflow-x: hidden;
+}
+
+* {
+  min-width: 0;
+}
+
+img,
+video,
+iframe {
+  max-width: 100%;
+}
+
+/* =========================================
+   CHAT WIDGET — DESKTOP
+========================================= */
+
+.zera-widget {
+  width: min(450px, calc(100vw - 32px));
+  height: min(780px, calc(100dvh - 125px));
+  min-height: 0;
+  max-height: calc(100dvh - 32px);
+}
+
+.widget-messages {
+  min-height: 0;
+  overscroll-behavior: contain;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.widget-message-body {
+  min-width: 0;
+  max-width: 85%;
+}
+
+.widget-bubble {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.widget-composer {
+  width: auto;
+  min-width: 0;
+}
+
+.widget-composer input {
+  min-width: 0;
+  width: 100%;
+}
+
+/* =========================================
+   ADMIN — GENERAL RESPONSIVENESS
+========================================= */
+
+.admin-shell {
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow-x: clip;
+}
+
+.admin-shell .admin-sidebar {
+  flex-shrink: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.admin-main {
+  min-width: 0;
+  width: 100%;
+}
+
+.admin-content {
+  width: 100%;
+  min-width: 0;
+}
+
+.admin-quick-section {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.admin-stats-grid {
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(min(100%, 220px), 1fr)
+  );
+}
+
+.admin-page-heading > * {
+  min-width: 0;
+}
+
+.admin-page-heading h1 {
+  overflow-wrap: anywhere;
+}
+
+.admin-quick-section table {
+  min-width: 650px;
+}
+
+.admin-quick-section {
+  overflow-x: auto;
+}
+
+.admin-quick-section table {
+  margin-bottom: 4px;
+}
+
+/* =========================================
+   ADMIN — TABLET
+========================================= */
+
+@media (max-width: 1000px) {
+  .admin-shell .admin-sidebar {
+    width: 220px;
+    min-width: 220px;
+  }
+
+  .admin-main {
+    margin-left: 220px;
+  }
+
+  .admin-content {
+    padding: 24px 20px;
+  }
+
+  .admin-topbar {
+    padding: 0 20px;
+  }
+
+  .conversation-layout {
+    grid-template-columns: 260px minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .admin-quick-section .space-y-3 {
+    grid-template-columns: repeat(
+      auto-fill,
+      minmax(min(100%, 280px), 1fr)
+    );
+  }
+}
+
+/* =========================================
+   ADMIN — MOBILE NAVIGATION RAIL
+========================================= */
+
+@media (max-width: 700px) {
+  .admin-shell {
+    display: flex;
+    align-items: stretch;
+  }
+
+  .admin-shell .admin-sidebar {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 100;
+    width: 68px;
+    min-width: 68px;
+    height: 100dvh;
+    min-height: 100dvh;
+    padding: 18px 8px;
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+
+  .admin-shell .admin-sidebar::after {
+    display: none;
+  }
+
+  .admin-brand {
+    justify-content: center;
+    gap: 0;
+    padding: 4px 0 20px;
+  }
+
+  .admin-brand > span {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+  }
+
+  .admin-brand > div {
+    display: none;
+  }
+
+  .admin-nav-heading {
+    display: none;
+  }
+
+  .admin-navigation {
+    gap: 8px;
+    margin-top: 18px;
+  }
+
+  .admin-navigation a {
+    justify-content: center;
+    gap: 0;
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 5px;
+    font-size: 0;
+    border-radius: 12px;
+  }
+
+  .admin-navigation a span {
+    font-size: 19px;
+  }
+
+  .admin-sidebar-bottom {
+    display: none;
+  }
+
+  .admin-main {
+    width: calc(100% - 68px);
+    min-width: 0;
+    margin-left: 68px;
+  }
+
+  .admin-topbar {
+    height: auto;
+    min-height: 65px;
+    padding: 12px 14px;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .admin-topbar > * {
+    min-width: 0;
+  }
+
+  .admin-topbar strong {
+    font-size: 13px;
+  }
+
+  .admin-topbar small {
+    font-size: 10px;
+  }
+
+  .admin-content {
+    padding: 18px 12px 28px;
+  }
+
+  .admin-page-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+
+  .admin-page-heading h1 {
+    font-size: 23px;
+  }
+
+  .admin-page-heading p:not(.admin-eyebrow) {
+    font-size: 12px;
+  }
+
+  .admin-quick-link,
+  .admin-topbar button {
+    max-width: 100%;
+    padding: 9px 15px;
+    font-size: 11px;
+  }
+
+  .admin-stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .admin-shell .admin-stat-card {
+    padding: 15px;
+    border-radius: 14px;
+  }
+
+  .admin-stat-card > strong {
+    font-size: 25px;
+  }
+
+  .admin-stat-top {
+    gap: 6px;
+    font-size: 11px;
+  }
+
+  .admin-stat-icon {
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+  }
+
+  .admin-shell .admin-quick-section {
+    padding: 15px;
+    border-radius: 15px;
+  }
+
+  .admin-quick-section h2 {
+    font-size: 15px;
+  }
+
+  .admin-content input[type="search"] {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .admin-quick-section form {
+    width: 100%;
+    align-items: stretch;
+  }
+
+  .admin-quick-section form input,
+  .admin-quick-section form select,
+  .admin-quick-section form textarea {
+    flex: 1 1 100%;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .admin-quick-section form button {
+    width: 100%;
+  }
+
+  .admin-quick-section .space-y-3 {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 5px;
+    gap: 12px;
+  }
+
+  .admin-quick-section .space-y-3 > button {
+    min-width: 0;
+    padding: 15px;
+  }
+
+  .conversation-layout {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    max-height: none;
+  }
+
+  .conversation-list {
+    width: 100%;
+    min-height: 280px;
+    max-height: 350px;
+  }
+
+  .conversation-chat {
+    width: 100%;
+    min-height: 480px;
+    max-height: 75dvh;
+  }
+
+  .conversation-chat-header {
+    min-height: 65px;
+    padding: 12px;
+  }
+
+  .conversation-messages {
+    padding: 15px 10px;
+    gap: 12px;
+  }
+
+  .conversation-message {
+    max-width: 92%;
+    font-size: 12px;
+  }
+
+  .conversation-session {
+    display: none;
+  }
+}
+
+/* =========================================
+   ADMIN — SMALL MOBILE
+========================================= */
+
+@media (max-width: 450px) {
+  .admin-shell .admin-sidebar {
+    width: 58px;
+    min-width: 58px;
+    padding: 15px 6px;
+  }
+
+  .admin-brand > span {
+    width: 36px;
+    height: 36px;
+    font-size: 19px;
+  }
+
+  .admin-navigation a {
+    min-height: 42px;
+  }
+
+  .admin-navigation a span {
+    font-size: 17px;
+  }
+
+  .admin-main {
+    width: calc(100% - 58px);
+    margin-left: 58px;
+  }
+
+  .admin-content {
+    padding: 15px 10px 24px;
+  }
+
+  .admin-topbar {
+    padding: 10px;
+  }
+
+  .admin-page-heading h1 {
+    font-size: 21px;
+  }
+
+  .admin-stats-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .admin-shell .admin-stat-card {
+    padding: 16px;
+  }
+
+  .admin-shell .admin-quick-section {
+    padding: 12px;
+  }
+
+  .admin-quick-section table {
+    min-width: 650px;
+  }
+
+  .conversation-list {
+    min-height: 260px;
+  }
+
+  .conversation-chat {
+    min-height: 430px;
+  }
+
+  .conversation-item {
+    padding: 10px;
+    gap: 8px;
+  }
+
+  .conversation-avatar {
+    width: 36px;
+    height: 36px;
+    flex-basis: 36px;
+  }
+
+  .conversation-chat-user h2 {
+    font-size: 13px;
+  }
+}
+
+/* =========================================
+   CHATBOT — TABLET
+========================================= */
+
+@media (min-width: 601px) and (max-width: 768px) {
+  .zera-widget {
+    right: 14px;
+    bottom: 85px;
+    width: min(400px, calc(100vw - 28px));
+    height: min(720px, calc(100dvh - 100px));
+  }
+}
+
+/* =========================================
+   CHATBOT — MOBILE FULL SCREEN
+========================================= */
+
+@media (max-width: 600px) {
+  .zera-widget {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+    max-width: 100%;
+    max-height: 100dvh;
+    margin: 0;
+    padding: 0;
+    border-radius: 0;
+    overflow: hidden;
+  }
+
+  .widget-header {
+    flex: 0 0 auto;
+    min-height: 64px;
+    height: auto;
+    padding: 10px 12px;
+    gap: 7px;
+  }
+
+  .widget-avatar {
+    width: 36px;
+    height: 36px;
+    flex-basis: 36px;
+  }
+
+  .widget-title {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .widget-title strong {
+    font-size: 13px;
+  }
+
+  .widget-title span {
+    font-size: 9px;
+  }
+
+  .widget-controls {
+    flex-shrink: 0;
+    gap: 3px;
+  }
+
+  .widget-controls select {
+    min-width: 58px;
+    max-width: 78px;
+    padding: 5px 3px;
+    font-size: 10px;
+  }
+
+  .widget-controls button {
+    width: 28px;
+    height: 28px;
+    flex-shrink: 0;
+  }
+
+  .widget-status {
+    flex: 0 0 auto;
+    min-height: 34px;
+    height: auto;
+    padding: 8px 12px;
+    font-size: 9px;
+  }
+
+  .widget-messages {
+    flex: 1 1 0;
+    min-height: 0;
+    padding: 12px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .widget-message {
+    gap: 6px;
+    margin: 10px 0;
+  }
+
+  .widget-message-body {
+    max-width: 88%;
+  }
+
+  .widget-bubble {
+    padding: 10px 12px;
+    font-size: 13px;
+    line-height: 1.55;
+  }
+
+  .widget-message-body > small {
+    font-size: 8px;
+  }
+
+  .widget-quick-actions {
+    margin: 10px 0 8px 26px;
+  }
+
+  .widget-quick-actions p {
+    font-size: 12px;
+  }
+
+  .widget-quick-actions button {
+    min-height: 48px;
+    padding: 9px 25px 9px 9px;
+  }
+
+  .widget-quick-actions button b {
+    font-size: 11px;
+  }
+
+  .widget-quick-actions button small {
+    font-size: 9px;
+  }
+
+  .widget-suggestions {
+    flex: 0 0 auto;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 8px 10px;
+    gap: 7px;
+    scrollbar-width: thin;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .widget-suggestions button {
+    flex-shrink: 0;
+    white-space: nowrap;
+    padding: 7px 10px;
+    font-size: 10px;
+  }
+
+  .customer-typing {
+    flex: 0 0 auto;
+    padding: 5px 12px;
+  }
+
+  .widget-composer {
+    flex: 0 0 auto;
+    width: auto;
+    margin: 0 10px;
+    padding: 8px;
+    gap: 7px;
+  }
+
+  .widget-composer input {
+    width: 100%;
+    min-width: 0;
+    min-height: 42px;
+    font-size: 16px;
+  }
+
+  .widget-composer button {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+  }
+
+  .widget-footer {
+    flex: 0 0 auto;
+    padding: 7px 10px;
+    padding-bottom: max(7px, env(safe-area-inset-bottom));
+    gap: 5px;
+  }
+
+  .widget-footer span,
+  .widget-footer b {
+    font-size: 8px;
+  }
+
+  .zera-launcher {
+    right: 14px;
+    bottom: 14px;
+  }
+
+  .zera-launcher.launcher-open {
+    display: none;
+  }
+
+  .widget-note {
+    display: none;
+  }
+}
+
+/* =========================================
+   CHATBOT — EXTRA SMALL PHONES
+========================================= */
+
+@media (max-width: 360px) {
+  .widget-header {
+    padding: 9px;
+    gap: 5px;
+  }
+
+  .widget-title strong {
+    font-size: 12px;
+  }
+
+  .widget-title span {
+    font-size: 8px;
+  }
+
+  .widget-controls select {
+    min-width: 52px;
+    max-width: 65px;
+    font-size: 9px;
+  }
+
+  .widget-controls button {
+    width: 25px;
+    height: 25px;
+  }
+
+  .widget-messages {
+    padding: 9px;
+  }
+
+  .widget-bubble {
+    font-size: 12px;
+  }
+
+  .widget-quick-actions button {
+    padding: 8px;
+  }
+
+  .widget-footer span,
+  .widget-footer b {
+    font-size: 7px;
+  }
+}
+
+/* =========================================
+   LANDSCAPE MOBILE
+========================================= */
+
+@media (max-width: 900px) and (max-height: 500px) {
+  .zera-widget {
+    height: 100dvh;
+    max-height: 100dvh;
+  }
+
+  .widget-header {
+    min-height: 48px;
+    padding-top: 5px;
+    padding-bottom: 5px;
+  }
+
+  .widget-status {
+    min-height: 28px;
+    padding-top: 4px;
+    padding-bottom: 4px;
+  }
+
+  .widget-messages {
+    padding-top: 6px;
+    padding-bottom: 6px;
+  }
+
+  .widget-footer {
+    padding-top: 4px;
+    padding-bottom: 4px;
+  }
+
+  .admin-shell .admin-sidebar {
+    padding-top: 8px;
+    padding-bottom: 8px;
+  }
+}
+
+/* =========================================
+   FORMS — MOBILE
+========================================= */
+
+@media (max-width: 600px) {
+  .admin-content input,
+  .admin-content select,
+  .admin-content textarea,
+  .admin-content button {
+    max-width: 100%;
+  }
+
+  .admin-content input:not([type="checkbox"]):not([type="radio"]),
+  .admin-content select,
+  .admin-content textarea {
+    font-size: 16px;
+  }
+
+  .admin-quick-section form input,
+  .admin-quick-section form select,
+  .admin-quick-section form textarea {
+    width: 100%;
+    min-width: 0;
+    flex-basis: 100%;
+  }
+
+  .admin-quick-section form button {
+    width: 100%;
+  }
+
+  .admin-quick-section .max-h-\[650px\] {
+    max-width: 100%;
+    overflow-x: hidden;
+    overflow-y: auto;
+    padding: 10px;
+  }
+}
+
+/* =========================================
+   LOGIN — MOBILE
+========================================= */
+
+@media (max-width: 600px) {
+  main:has(input[type="password"]) > div,
+  body > div:not(.admin-shell):not(.zera-widget):not(.widget-demo-page):has(input[type="password"]) {
+    width: calc(100% - 28px);
+    max-width: 440px;
+    margin: 24px auto;
+    padding: 22px 18px;
+    border-radius: 18px;
+  }
+
+  main:has(input[type="password"]) h1 {
+    font-size: 20px;
+  }
+
+  main:has(input[type="password"]) h2 {
+    font-size: 18px;
+  }
+
+  main:has(input[type="password"]) form {
+    width: 100%;
+  }
+
+  main:has(input[type="password"]) input[type="email"],
+  main:has(input[type="password"]) input[type="password"],
+  main:has(input[type="password"]) input[type="text"] {
+    min-width: 0;
+    font-size: 16px;
+  }
+}
+
+/* =========================================
+   ACCESSIBILITY
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@supports (-webkit-touch-callout: none) {
+  .widget-composer input,
+  .admin-content input,
+  .admin-content select,
+  .admin-content textarea {
+    font-size: 16px;
+  }
+}
