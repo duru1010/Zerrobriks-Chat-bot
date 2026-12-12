@@ -1,3 +1,4 @@
+
 "use client";
 
 import { FormEvent, useState } from "react";
@@ -33,6 +34,7 @@ export default function AdminLoginPage() {
           "Content-Type": "application/json",
         },
         credentials: "include",
+        cache: "no-store",
         body: JSON.stringify({
           email: email.trim(),
           password,
@@ -42,18 +44,22 @@ export default function AdminLoginPage() {
       const data = await response.json();
 
       if (!response.ok || !data.success) {
-        setError(data.error || data.message || "Invalid email or password.");
+        setError(
+          data.error || data.message || "Invalid email or password."
+        );
+        setLoading(false);
         return;
       }
 
       setSuccess("Login successful! Redirecting to dashboard...");
 
+      // Navigate directly after successful login.
+      // The login API must set the authentication cookie.
       router.replace("/admin");
-      router.refresh();
+
     } catch (err) {
       console.error("Admin login error:", err);
       setError("Unable to connect to the server. Please try again.");
-    } finally {
       setLoading(false);
     }
   }
@@ -157,10 +163,20 @@ export default function AdminLoginPage() {
 
           <form
             onSubmit={handleLogin}
-            style={{ display: "flex", flexDirection: "column", gap: "16px" }}
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              gap: "16px",
+            }}
           >
             {/* Email */}
-            <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
+            <div
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                gap: "6px",
+              }}
+            >
               <label
                 htmlFor="email"
                 style={{
@@ -196,7 +212,13 @@ export default function AdminLoginPage() {
             </div>
 
             {/* Password */}
-            <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
+            <div
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                gap: "6px",
+              }}
+            >
               <label
                 htmlFor="password"
                 style={{
@@ -241,6 +263,7 @@ export default function AdminLoginPage() {
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
+                  disabled={loading}
                   style={{
                     position: "absolute",
                     right: "8px",
@@ -252,6 +275,7 @@ export default function AdminLoginPage() {
                     color: "#731311",
                     fontSize: "11.5px",
                     fontWeight: 700,
+                    cursor: "pointer",
                   }}
                 >
                   {showPassword ? "Hide" : "Show"}
@@ -315,6 +339,7 @@ export default function AdminLoginPage() {
                 gap: "8px",
                 boxShadow: "0 8px 20px rgba(115, 19, 17, 0.24)",
                 opacity: loading ? 0.65 : 1,
+                cursor: loading ? "not-allowed" : "pointer",
               }}
             >
               {loading ? "Signing in..." : "Sign In"}

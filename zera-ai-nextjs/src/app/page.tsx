@@ -1143,8 +1143,10 @@ export default function Home() {
       if (typingTimeoutRef.current) {
         clearTimeout(typingTimeoutRef.current);
       }
+
       recognitionRef.current?.stop();
-      if ("speechSynthesis" in window) {
+
+      if (typeof window !== "undefined") {
         window.speechSynthesis.cancel();
       }
     };
@@ -1273,6 +1275,7 @@ export default function Home() {
       }
 
       setCustomerId(data.customerId);
+
       setMessages((current) => [
         ...current,
         makeMessage("assistant", t.saved(finalName)),
@@ -1480,11 +1483,14 @@ export default function Home() {
       SpeechRecognition?: SpeechRecognitionConstructor;
       webkitSpeechRecognition?: SpeechRecognitionConstructor;
     };
+
     const Recognition =
       speechWindow.SpeechRecognition || speechWindow.webkitSpeechRecognition;
 
     if (!Recognition) {
-      window.alert("Voice input is not supported in this browser. Please use Chrome or Edge.");
+      window.alert(
+        "Voice input is not supported in this browser. Please use Chrome or Edge."
+      );
       return;
     }
 
@@ -1514,7 +1520,9 @@ export default function Home() {
       recognition.start();
     } catch {
       setIsListening(false);
-      window.alert("Unable to start the microphone. Please check microphone permission.");
+      window.alert(
+        "Unable to start the microphone. Please check microphone permission."
+      );
     }
   }
 
@@ -1523,19 +1531,27 @@ export default function Home() {
     setIsListening(false);
   }
 
+  // FIXED: Avoid the TypeScript "Property alert does not exist on never" error.
   function speakMessage(content: string) {
-    if (!("speechSynthesis" in window)) {
-      window.alert("Voice playback is not supported in this browser.");
+    if (typeof window === "undefined") {
       return;
     }
 
-    window.speechSynthesis.cancel();
+    const speechSynthesis = window.speechSynthesis;
+
+    if (!speechSynthesis) {
+      console.warn("Voice playback is not supported in this browser.");
+      return;
+    }
+
+    speechSynthesis.cancel();
 
     const utterance = new SpeechSynthesisUtterance(content);
     utterance.lang = getSpeechLanguage();
     utterance.rate = 1;
     utterance.pitch = 1;
-    window.speechSynthesis.speak(utterance);
+
+    speechSynthesis.speak(utterance);
   }
 
   function submit(event: FormEvent<HTMLFormElement>) {
@@ -1574,7 +1590,8 @@ export default function Home() {
 
   const placeholder =
     step === "name"
-      
+      ? t.namePlaceholder
+      : step === "email"
         ? t.emailPlaceholder
         : step === "mobile"
           ? t.mobilePlaceholder
@@ -1827,5 +1844,3 @@ export default function Home() {
     </main>
   );
 }
-
-
