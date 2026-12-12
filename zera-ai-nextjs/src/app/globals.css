@@ -160,9 +160,9 @@ button {
   right: 25px;
   bottom: 99px;
   z-index: 10000;
-  width: 450px;
-  height: min(780px, calc(100vh - 125px));
-  min-height: 550px;
+  width: 400px;
+  height: min(580px, calc(100dvh - 125px));
+  min-height: min(500px, calc(100dvh - 125px));
   background: #fff;
   border: 1px solid #e9e2d8;
   border-radius: 18px;
@@ -2559,7 +2559,7 @@ body {
 /* Chat widget desktop */
 .zera-widget {
   width: min(420px, calc(100vw - 32px));
-  max-height: min(720px, calc(100dvh - 100px));
+  max-height: min(620px, calc(100dvh - 100px));
   display: flex;
   flex-direction: column;
 }
@@ -3028,8 +3028,8 @@ iframe {
 ========================================= */
 
 .zera-widget {
-  width: min(450px, calc(100vw - 32px));
-  height: min(780px, calc(100dvh - 125px));
+  width: min(400px, calc(100vw - 32px));
+  height: min(580px, calc(100dvh - 125px));
   min-height: 0;
   max-height: calc(100dvh - 32px);
 }
@@ -3480,7 +3480,7 @@ iframe {
     right: 14px;
     bottom: 85px;
     width: min(400px, calc(100vw - 28px));
-    height: min(720px, calc(100dvh - 100px));
+    height: min(620px, calc(100dvh - 100px));
   }
 }
 
@@ -3854,5 +3854,1303 @@ iframe {
   .admin-content select,
   .admin-content textarea {
     font-size: 16px;
+  }
+}
+
+/* =====================================================
+   ZERA AI — GLOBAL READABILITY & VISIBILITY FIX
+   Add this at the VERY END of globals.css
+===================================================== */
+
+/* GLOBAL FONT IMPROVEMENTS */
+
+html {
+  font-size: 16px;
+}
+
+body {
+  font-size: 16px;
+  line-height: 1.6;
+  color: #30231F;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: 'DM Sans', Arial, sans-serif;
+}
+
+button {
+  line-height: 1.4;
+}
+
+/* =====================================================
+   CHATBOT — BIGGER AND CLEARER TEXT
+===================================================== */
+
+.widget-title strong {
+  font-size: 16px;
+}
+
+.widget-title span {
+  font-size: 11px;
+}
+
+.widget-status {
+  font-size: 12px;
+}
+
+.widget-status b {
+  font-size: 10px;
+}
+
+.widget-date {
+  font-size: 11px;
+}
+
+.widget-bubble {
+  font-size: 14px;
+  line-height: 1.7;
+  padding: 12px 15px;
+}
+
+.widget-message-body > small {
+  font-size: 10px;
+}
+
+.widget-mini-avatar {
+  font-size: 14px;
+}
+
+.widget-quick-actions p {
+  font-size: 13px;
+}
+
+.widget-quick-actions button {
+  min-height: 52px;
+  padding: 10px 30px 10px 12px;
+}
+
+.widget-quick-actions button b {
+  font-size: 12px;
+}
+
+.widget-quick-actions button small {
+  font-size: 11px;
+}
+
+.widget-quick-actions button > span {
+  font-size: 21px;
+}
+
+.widget-suggestions button {
+  font-size: 11px;
+  padding: 8px 12px;
+}
+
+.widget-composer input {
+  font-size: 16px;
+  min-height: 42px;
+}
+
+.widget-composer button {
+  width: 40px;
+  height: 40px;
+  font-size: 18px;
+}
+
+.widget-footer {
+  font-size: 10px;
+}
+
+.widget-footer span,
+.widget-footer b {
+  font-size: 10px;
+}
+
+.launcher-label {
+  font-size: 14px;
+}
+
+/* =====================================================
+   ADMIN PANEL — GENERAL TEXT VISIBILITY
+===================================================== */
+
+.admin-shell {
+  font-size: 15px;
+  line-height: 1.6;
+  color: #30231F;
+}
+
+.admin-shell p,
+.admin-shell span,
+.admin-shell label,
+.admin-shell td {
+  line-height: 1.6;
+}
+
+.admin-topbar strong {
+  font-size: 18px;
+}
+
+.admin-topbar small {
+  font-size: 13px;
+}
+
+.admin-page-heading h1 {
+  font-size: 32px;
+  line-height: 1.35;
+}
+
+.admin-page-heading p:not(.admin-eyebrow) {
+  font-size: 15px;
+}
+
+.admin-eyebrow {
+  font-size: 12px;
+}
+
+.admin-quick-link,
+.admin-topbar button {
+  min-height: 42px;
+  font-size: 14px;
+}
+
+/* =====================================================
+   ADMIN SIDEBAR — VISIBLE NAVIGATION
+===================================================== */
+
+.admin-brand strong {
+  font-size: 17px;
+}
+
+.admin-brand small {
+  font-size: 11px;
+}
+
+.admin-nav-heading {
+  font-size: 11px;
+}
+
+.admin-navigation a {
+  min-height: 46px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.admin-sidebar-bottom {
+  font-size: 13px;
+}
+
+/* =====================================================
+   ADMIN DASHBOARD — STAT CARDS
+===================================================== */
+
+.admin-stat-top {
+  font-size: 14px;
+}
+
+.admin-stat-icon {
+  font-size: 20px;
+}
+
+.admin-stat-card > strong {
+  font-size: 36px;
+  line-height: 1.3;
+}
+
+.admin-stat-card > small {
+  font-size: 13px;
+}
+
+/* =====================================================
+   ADMIN CONTENT — SECTION HEADINGS
+===================================================== */
+
+.admin-quick-section h2 {
+  font-size: 20px;
+  line-height: 1.4;
+}
+
+.admin-content input[type="search"] {
+  min-height: 46px;
+  font-size: 15px;
+}
+
+/* =====================================================
+   ADMIN TABLE — CLEAR TEXT AND SPACING
+===================================================== */
+
+.admin-quick-section table {
+  font-size: 14px;
+  border-spacing: 0 12px;
+}
+
+.admin-quick-section table th {
+  padding: 12px 16px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #57473D;
+  white-space: nowrap;
+}
+
+.admin-quick-section table td {
+  padding: 17px 16px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: #30231F;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.admin-quick-section table td:first-child {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.admin-quick-section table td a {
+  font-size: 13px;
+  padding: 9px 16px;
+}
+
+/* =====================================================
+   FORM INPUTS — BETTER READABILITY
+===================================================== */
+
+.admin-quick-section input:not([type="search"]),
+.admin-quick-section textarea,
+.admin-quick-section select,
+.admin-content select {
+  min-height: 46px;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.admin-quick-section input::placeholder,
+.admin-quick-section textarea::placeholder,
+.admin-content input::placeholder {
+  font-size: 14px;
+  color: #75675B;
+  opacity: 1;
+}
+
+.admin-quick-section form button,
+.admin-quick-section button[type="submit"] {
+  min-height: 46px;
+  font-size: 14px;
+}
+
+/* =====================================================
+   CONVERSATION INBOX — FIX OVERLAPPING TEXT
+===================================================== */
+
+.conversation-layout {
+  grid-template-columns: minmax(270px, 330px) minmax(0, 1fr);
+  gap: 18px;
+  min-width: 0;
+}
+
+.conversation-list,
+.conversation-chat {
+  min-width: 0;
+}
+
+.conversation-list-header h2 {
+  font-size: 20px;
+}
+
+.conversation-search {
+  height: 46px;
+  font-size: 14px;
+}
+
+.conversation-item {
+  min-width: 0;
+  padding: 15px;
+  gap: 12px;
+}
+
+.conversation-item-content {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.conversation-item-top {
+  align-items: flex-start;
+  flex-wrap: wrap;
+}
+
+.conversation-item-name {
+  min-width: 0;
+  max-width: 100%;
+  font-size: 14px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.conversation-item-phone {
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.conversation-item-preview {
+  font-size: 13px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.conversation-count {
+  font-size: 11px;
+}
+
+.conversation-chat-header {
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.conversation-chat-user {
+  min-width: 0;
+  flex: 1;
+}
+
+.conversation-chat-user h2 {
+  font-size: 17px;
+  overflow-wrap: anywhere;
+}
+
+.conversation-chat-user p {
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.conversation-session {
+  font-size: 12px;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.conversation-messages {
+  gap: 20px;
+  padding: 25px;
+}
+
+.conversation-date {
+  font-size: 12px;
+}
+
+.conversation-message {
+  max-width: min(80%, 700px);
+  padding: 14px 17px;
+  font-size: 14px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+
+.conversation-message-sender {
+  font-size: 11px;
+}
+
+.conversation-message-time {
+  font-size: 11px;
+}
+
+.conversation-empty strong {
+  font-size: 18px;
+}
+
+.conversation-empty p {
+  font-size: 14px;
+}
+
+/* =====================================================
+   CONVERSATION CARDS — REMOVE TEXT CLIPPING
+===================================================== */
+
+.admin-quick-section .space-y-3 {
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(min(100%, 300px), 1fr)
+  );
+  align-items: stretch;
+  gap: 16px;
+}
+
+.admin-quick-section .space-y-3 > button {
+  min-width: 0;
+  min-height: 170px;
+  padding: 20px;
+  overflow: visible;
+}
+
+.admin-quick-section .space-y-3 > button > p,
+.admin-quick-section .space-y-3 > button > div:nth-child(2) {
+  font-size: 13px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.admin-quick-section .space-y-3 > button > div:last-child {
+  flex-wrap: wrap;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+/* =====================================================
+   CONVERSATION DETAIL — MESSAGE VISIBILITY
+===================================================== */
+
+.admin-quick-section .max-h-\[650px\] {
+  gap: 16px;
+  padding: 18px;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.admin-quick-section .max-h-\[650px\] > div > div {
+  max-width: 100%;
+  padding: 15px 18px;
+  font-size: 14px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+/* =====================================================
+   LOGIN PAGE — READABLE TEXT
+===================================================== */
+
+main:has(input[type="password"]) h1 {
+  font-size: 26px;
+}
+
+main:has(input[type="password"]) h2 {
+  font-size: 23px;
+}
+
+main:has(input[type="password"]) label {
+  font-size: 14px;
+}
+
+main:has(input[type="password"]) input {
+  font-size: 15px;
+  min-height: 46px;
+}
+
+main:has(input[type="password"]) button {
+  font-size: 14px;
+}
+
+/* =====================================================
+   ADMIN TABLET RESPONSIVENESS
+===================================================== */
+
+@media (max-width: 1000px) {
+  .admin-page-heading h1 {
+    font-size: 28px;
+  }
+
+  .conversation-layout {
+    grid-template-columns: minmax(230px, 280px) minmax(0, 1fr);
+  }
+
+  .conversation-message {
+    max-width: 90%;
+  }
+}
+
+/* =====================================================
+   ADMIN MOBILE RESPONSIVENESS
+===================================================== */
+
+@media (max-width: 700px) {
+  .admin-topbar strong {
+    font-size: 15px;
+  }
+
+  .admin-topbar small {
+    font-size: 12px;
+  }
+
+  .admin-page-heading h1 {
+    font-size: 25px;
+  }
+
+  .admin-page-heading p:not(.admin-eyebrow) {
+    font-size: 14px;
+  }
+
+  .admin-stat-card > strong {
+    font-size: 30px;
+  }
+
+  .admin-stat-top {
+    font-size: 13px;
+  }
+
+  .admin-quick-section h2 {
+    font-size: 18px;
+  }
+
+  .admin-quick-section table {
+    min-width: 700px;
+  }
+
+  .conversation-list-header h2 {
+    font-size: 19px;
+  }
+
+  .conversation-item-name {
+    font-size: 14px;
+  }
+
+  .conversation-item-preview {
+    font-size: 13px;
+  }
+
+  .conversation-chat {
+    min-height: 500px;
+  }
+
+  .conversation-chat-user h2 {
+    font-size: 16px;
+  }
+
+  .conversation-message {
+    max-width: 94%;
+    font-size: 14px;
+  }
+
+  .conversation-messages {
+    padding: 16px 12px;
+  }
+}
+
+/* =====================================================
+   SMALL MOBILE
+===================================================== */
+
+@media (max-width: 450px) {
+  .admin-shell .admin-sidebar {
+    width: 58px;
+    min-width: 58px;
+  }
+
+  .admin-main {
+    width: calc(100% - 58px);
+    margin-left: 58px;
+  }
+
+  .admin-navigation a span {
+    font-size: 19px;
+  }
+
+  .admin-page-heading h1 {
+    font-size: 22px;
+  }
+
+  .admin-stat-card > strong {
+    font-size: 27px;
+  }
+
+  .conversation-chat-user h2 {
+    font-size: 15px;
+  }
+
+  .conversation-message {
+    max-width: 96%;
+    font-size: 13px;
+  }
+}
+
+/* =====================================================
+   PREVENT INVISIBLE TEXT
+===================================================== */
+
+.admin-shell .admin-quick-section,
+.admin-shell .admin-stat-card,
+.conversation-list,
+.conversation-chat {
+  color: #30231F;
+}
+
+.admin-shell input,
+.admin-shell textarea,
+.admin-shell select {
+  color: #30231F;
+  opacity: 1;
+}
+
+.admin-shell input::placeholder,
+.admin-shell textarea::placeholder {
+  color: #75675B;
+  opacity: 1;
+}
+
+.admin-navigation a,
+.admin-navigation a:visited {
+  text-decoration: none;
+}
+
+.admin-quick-section button,
+.admin-quick-section td,
+.admin-quick-section th {
+  overflow-wrap: anywhere;
+}
+
+/* =====================================================
+   ACCESSIBILITY — REDUCED MOTION
+===================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* =========================================
+   ADMIN RESPONSIVE - LEFT SIDEBAR
+========================================= */
+
+@media screen and (max-width: 650px) {
+
+  html,
+  body {
+    width: 100%;
+    min-height: 100%;
+    margin: 0;
+    overflow-x: auto;
+  }
+
+  .admin-shell {
+    display: flex !important;
+    flex-direction: row !important;
+    width: 100%;
+    min-width: 700px !important;
+    min-height: 100vh;
+    align-items: stretch;
+  }
+
+  /* LEFT SIDEBAR */
+  .admin-sidebar {
+    position: sticky !important;
+    top: 0;
+    left: 0;
+    width: 210px !important;
+    min-width: 210px !important;
+    max-width: 210px !important;
+    height: 100vh !important;
+    min-height: 100vh !important;
+    flex: 0 0 210px !important;
+    padding: 20px 12px !important;
+    overflow-y: auto;
+    overflow-x: hidden;
+    box-sizing: border-box;
+  }
+
+  .admin-brand {
+    padding: 5px 6px 25px !important;
+  }
+
+  .admin-navigation {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 6px !important;
+  }
+
+  .admin-navigation a {
+    display: flex !important;
+    width: 100%;
+    min-height: 42px;
+    padding: 10px 9px !important;
+    gap: 9px !important;
+    font-size: 11px !important;
+    white-space: normal !important;
+    color: #e8ded9 !important;
+    box-sizing: border-box;
+  }
+
+  .admin-sidebar-bottom {
+    margin-top: 25px !important;
+    padding: 15px 7px !important;
+  }
+
+  /* RIGHT MAIN CONTENT */
+  .admin-main {
+    display: flex !important;
+    flex-direction: column !important;
+    width: calc(100% - 210px) !important;
+    min-width: 490px !important;
+    flex: 1 0 490px !important;
+  }
+
+  .admin-topbar {
+    min-height: 65px;
+    padding: 12px 16px !important;
+  }
+
+  .admin-content {
+    width: 100%;
+    min-width: 0;
+    padding: 18px 14px !important;
+    box-sizing: border-box;
+  }
+
+  /* DASHBOARD CARDS */
+  .admin-stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+
+  .admin-stat-card {
+    min-width: 0;
+    padding: 14px !important;
+  }
+
+  .admin-stat-card h2,
+  .admin-stat-card > strong {
+    font-size: 23px !important;
+  }
+
+  .admin-quick-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  .admin-welcome-symbol {
+    display: none !important;
+  }
+
+  .admin-content table {
+    min-width: 550px;
+  }
+}
+
+/* VERY SMALL MOBILE */
+@media screen and (max-width: 380px) {
+  .admin-sidebar {
+    width: 180px !important;
+    min-width: 180px !important;
+    max-width: 180px !important;
+    flex-basis: 180px !important;
+    padding: 16px 9px !important;
+  }
+
+  .admin-main {
+    width: calc(100% - 180px) !important;
+    min-width: 440px !important;
+    flex-basis: 440px !important;
+  }
+
+  .admin-navigation a {
+    font-size: 10px !important;
+    padding: 9px 6px !important;
+  }
+}
+
+/* =========================================
+   ZEROBRIKS ADMIN - COMPLETE MOBILE FIX
+   LEFT SIDEBAR + RESPONSIVE DASHBOARD
+========================================= */
+
+@media screen and (max-width: 650px) {
+
+  html,
+  body {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    overflow-x: hidden !important;
+  }
+
+  /* MAIN ADMIN SHELL */
+  .admin-shell {
+    display: flex !important;
+    flex-direction: row !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    min-height: 100vh !important;
+    overflow: hidden !important;
+  }
+
+  /* LEFT SIDEBAR - KEEP FIXED */
+  .admin-sidebar {
+    position: sticky !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 180px !important;
+    min-width: 80px !important;
+    max-width: 180px !important;
+    height: 100vh !important;
+    min-height: 90vh !important;
+    max-height: 100vh !important;
+    flex: 0 0 180px !important;
+    padding: 17px 10px !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    box-sizing: border-box !important;
+  }
+
+  .admin-brand {
+    padding: 5px 5px 20px !important;
+    gap: 8px !important;
+  }
+
+  .admin-brand > span {
+    width: 35px !important;
+    height: 35px !important;
+    font-size: 19px !important;
+  }
+
+  .admin-brand strong {
+    font-size: 12px !important;
+  }
+
+  .admin-brand small {
+    font-size: 8px !important;
+  }
+
+  .admin-nav-heading {
+    margin: 8px 5px 12px !important;
+    font-size: 9px !important;
+  }
+
+  .admin-navigation {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 5px !important;
+    width: 100% !important;
+  }
+
+  .admin-navigation a {
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 42px !important;
+    padding: 9px 7px !important;
+    gap: 7px !important;
+    font-size: 10px !important;
+    white-space: normal !important;
+    overflow-wrap: anywhere !important;
+    box-sizing: border-box !important;
+  }
+
+  .admin-navigation a > span {
+    width: 17px !important;
+    flex-shrink: 0 !important;
+    font-size: 14px !important;
+  }
+
+  .admin-sidebar-bottom {
+    margin-top: 20px !important;
+    padding: 12px 5px !important;
+    font-size: 10px !important;
+  }
+
+  /* RIGHT MAIN PANEL */
+  .admin-main {
+    display: flex !important;
+    flex-direction: column !important;
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    flex: 1 1 0% !important;
+    overflow-x: hidden !important;
+    box-sizing: border-box !important;
+  }
+
+  /* TOPBAR */
+  .admin-topbar {
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 62px !important;
+    padding: 10px 12px !important;
+    gap: 7px !important;
+    flex-wrap: wrap !important;
+    box-sizing: border-box !important;
+  }
+
+  .admin-topbar > div {
+    min-width: 0 !important;
+    flex: 1 1 auto !important;
+  }
+
+  .admin-topbar strong {
+    font-size: 12px !important;
+    overflow-wrap: anywhere !important;
+  }
+
+  .admin-topbar small {
+    font-size: 9px !important;
+    overflow-wrap: anywhere !important;
+  }
+
+  .admin-topbar button {
+    min-height: 32px !important;
+    padding: 6px 9px !important;
+    font-size: 10px !important;
+    flex-shrink: 0 !important;
+  }
+
+  /* DASHBOARD CONTENT */
+  .admin-content {
+    display: block !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    padding: 17px 12px !important;
+    margin: 0 !important;
+    overflow-x: hidden !important;
+    box-sizing: border-box !important;
+  }
+
+  .admin-content > * {
+    max-width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  /* PAGE HEADING */
+  .admin-page-heading {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 7px !important;
+    margin-bottom: 17px !important;
+  }
+
+  .admin-page-heading h1,
+  .admin-content h1 {
+    font-size: 21px !important;
+    line-height: 1.3 !important;
+    overflow-wrap: anywhere !important;
+  }
+
+  .admin-page-heading p {
+    font-size: 11px !important;
+    line-height: 1.5 !important;
+  }
+
+  /* STATISTICS CARDS */
+  .admin-stats-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    gap: 9px !important;
+    margin-bottom: 17px !important;
+  }
+
+  .admin-stat-card {
+    width: 100% !important;
+    min-width: 0 !important;
+    padding: 12px !important;
+    border-radius: 11px !important;
+    box-sizing: border-box !important;
+  }
+
+  .admin-stat-card p {
+    font-size: 10px !important;
+    line-height: 1.4 !important;
+    overflow-wrap: anywhere !important;
+  }
+
+  .admin-stat-card h2,
+  .admin-stat-card > strong {
+    font-size: 23px !important;
+    margin: 12px 0 5px !important;
+  }
+
+  .admin-stat-card > small {
+    font-size: 9px !important;
+  }
+
+  .admin-stat-top {
+    font-size: 10px !important;
+    gap: 4px !important;
+  }
+
+  .admin-stat-icon {
+    font-size: 16px !important;
+  }
+
+  /* WELCOME CARD */
+  .admin-welcome-card {
+    width: 100% !important;
+    min-width: 0 !important;
+    padding: 16px !important;
+    margin: 15px 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  .admin-welcome-card h2 {
+    font-size: 17px !important;
+  }
+
+  .admin-welcome-card p {
+    font-size: 11px !important;
+    line-height: 1.6 !important;
+  }
+
+  .admin-welcome-symbol {
+    display: none !important;
+  }
+
+  /* QUICK LINKS */
+  .admin-quick-section {
+    width: 100% !important;
+    margin-top: 20px !important;
+  }
+
+  .admin-quick-section h2 {
+    font-size: 16px !important;
+  }
+
+  .admin-quick-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 9px !important;
+    width: 100% !important;
+  }
+
+  .admin-quick-link,
+  .admin-quick-card {
+    min-width: 0 !important;
+    width: 100% !important;
+    padding: 11px !important;
+    font-size: 10px !important;
+    overflow-wrap: anywhere !important;
+    box-sizing: border-box !important;
+  }
+
+  /* TABLE RESPONSIVENESS */
+  .admin-content table {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 550px !important;
+    overflow-x: auto !important;
+    border-collapse: collapse !important;
+  }
+
+  .admin-content table th,
+  .admin-content table td {
+    padding: 10px !important;
+    font-size: 11px !important;
+  }
+
+  /* SEARCH AND FORMS */
+  .admin-content input,
+  .admin-content select,
+  .admin-content textarea {
+    max-width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  .admin-content button {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+
+  /* LOGIN */
+  .admin-login-page {
+    padding: 15px !important;
+  }
+
+  .admin-login-card {
+    width: 100% !important;
+    max-width: 420px !important;
+    padding: 25px 19px !important;
+  }
+}
+
+/* =========================================
+   VERY SMALL MOBILE
+========================================= */
+
+@media screen and (max-width: 380px) {
+
+  .admin-sidebar {
+    width: 145px !important;
+    min-width: 145px !important;
+    max-width: 145px !important;
+    flex-basis: 145px !important;
+    padding: 14px 8px !important;
+  }
+
+  .admin-main {
+    min-width: 0 !important;
+    flex-basis: 0% !important;
+  }
+
+  .admin-navigation a {
+    font-size: 9px !important;
+    padding: 8px 5px !important;
+    gap: 5px !important;
+  }
+
+  .admin-brand strong {
+    font-size: 10px !important;
+  }
+
+  .admin-content {
+    padding: 13px 9px !important;
+  }
+
+  .admin-stats-grid,
+  .admin-quick-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  .admin-stat-card {
+    padding: 13px !important;
+  }
+
+  .admin-topbar {
+    padding: 9px !important;
+  }
+
+  .admin-page-heading h1 {
+    font-size: 19px !important;
+  }
+}
+
+/* =====================================
+   ZEROBRIKS - QUICK REPLIES ICON + TEXT ALIGNMENT
+===================================== */
+
+.widget-quick-actions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+  width: 100%;
+  margin: 12px 0 10px;
+}
+
+.widget-quick-actions p {
+  grid-column: 1 / -1;
+  margin: 0 0 3px;
+  color: #30231f;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.widget-quick-actions button {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  position: relative;
+  min-width: 0;
+  min-height: 48px;
+  padding: 7px 19px 7px 8px;
+  gap: 7px;
+  border: 1px solid #eee3dc;
+  border-radius: 10px;
+  background: #fff;
+  color: #30231f;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease,
+              transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.widget-quick-actions button:hover {
+  border-color: #731311;
+  background: #fff9f6;
+  transform: translateY(-1px);
+  box-shadow: 0 3px 9px rgba(115, 19, 17, 0.09);
+}
+
+.widget-quick-actions button:active {
+  transform: scale(0.97);
+}
+
+/* Smaller icon box, kept aligned with the text */
+.widget-quick-actions button > span {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
+  border-radius: 6px;
+  background: #f8efeb;
+  color: #731311;
+  font-size: 12px;
+  line-height: 1;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+/* Text remains beside the icon on one clean line */
+.widget-quick-actions button b {
+  display: block;
+  flex: 1 1 auto;
+  min-width: 0;
+  width: auto;
+  margin: 0;
+  color: #30231f;
+  font-size: 10px;
+  font-weight: 650;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Small arrow */
+.widget-quick-actions button i {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  transform: translateY(-50%);
+  color: #b9a69a;
+  font-size: 11px;
+  font-style: normal;
+  line-height: 1;
+  transition: color 0.2s ease;
+}
+
+.widget-quick-actions button:hover > span {
+  background: #731311;
+  color: #fff;
+}
+
+.widget-quick-actions button:hover b,
+.widget-quick-actions button:hover i {
+  color: #731311;
+}
+
+@media (max-width: 380px) {
+  .widget-quick-actions {
+    gap: 5px;
+    margin: 10px 0;
+  }
+
+  .widget-quick-actions button {
+    min-height: 44px;
+    padding: 6px 16px 6px 6px;
+    gap: 5px;
+    border-radius: 8px;
+  }
+
+  .widget-quick-actions button > span {
+    width: 18px;
+    height: 18px;
+    flex-basis: 18px;
+    font-size: 11px;
+  }
+
+  .widget-quick-actions button b {
+    font-size: 9px;
+  }
+
+  .widget-quick-actions button i {
+    right: 5px;
+    font-size: 10px;
   }
 }

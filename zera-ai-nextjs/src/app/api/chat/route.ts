@@ -3,10 +3,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { ObjectId } from "mongodb";
 import { getDatabase } from "@/lib/mongodb";
 import { ZERA_KNOWLEDGE } from "@/lib/knowledge";
-
 import {
   getDemoReply,
-  isPropertySearchConversation,
   type ChatMessage,
   type ZeraLanguage,
 } from "@/lib/demo";
@@ -19,22 +17,33 @@ type StoredMessage = {
   timestamp: Date;
 };
 
-type ConversationDocument = {
-  sessionId: string;
-  customerId?: ObjectId;
-  language: ZeraLanguage;
-  messages?: StoredMessage[];
-  createdAt: Date;
-  updatedAt: Date;
-};
+type Intent =
+  | "Buy Property"
+  | "Rent Property"
+  | "Sell Property"
+  | "Rent Out Property"
+  | "Find PG or Hostel"
+  | "List PG or Hostel"
+  | "List New Project"
+  | "Just Exploring";
 
-type PropertySummary = {
+type Requirements = {
+  intent?: Intent;
   transaction?: string;
+  customerType?: string;
   propertyType?: string;
   bhk?: string;
   locality?: string;
   city?: string;
   budget?: string;
+  area?: string;
+  expectedPrice?: string;
+  expectedRent?: string;
+  occupancy?: string;
+  roomType?: string;
+  capacity?: string;
+  projectName?: string;
+  priceRange?: string;
 };
 
 type OpenAIResponse = {
@@ -43,9 +52,6 @@ type OpenAIResponse = {
       content?: string | null;
     };
   }[];
-  error?: {
-    message?: string;
-  };
 };
 
 const validLanguages: ZeraLanguage[] = [
@@ -54,263 +60,792 @@ const validLanguages: ZeraLanguage[] = [
   "Marathi",
 ];
 
-function getLanguage(value: unknown): ZeraLanguage {
-  if (
-    typeof value === "string" &&
-    validLanguages.includes(value as ZeraLanguage)
-  ) {
-    return value as ZeraLanguage;
-  }
+const validIntents: Intent[] = [
+  "Buy Property",
+  "Rent Property",
+  "Sell Property",
+  "Rent Out Property",
+  "Find PG or Hostel",
+  "List PG or Hostel",
+  "List New Project",
+  "Just Exploring",
+];
 
-  return "English";
+function getLanguage(value: unknown): ZeraLanguage {
+  return typeof value === "string" &&
+    validLanguages.includes(value as ZeraLanguage)
+    ? (value as ZeraLanguage)
+    : "English";
 }
 
 function getHistory(value: unknown): ChatMessage[] {
-  if (!Array.isArray(value)) {
-    return [];
-  }
+  if (!Array.isArray(value)) return [];
 
   return value
     .filter(
       (item): item is ChatMessage =>
-        item !== null &&
+        !!item &&
         typeof item === "object" &&
         (item.role === "user" || item.role === "assistant") &&
         typeof item.content === "string"
     )
     .map((item) => ({
       role: item.role,
-      content: item.content,
-    }));
+      content: item.content.trim().slice(0, 4000),
+    }))
+    .filter((item) => item.content.length > 0)
+    .slice(-30);
 }
 
-function isLearningQuestion(message: string): boolean {
-  const normalized = message.toLowerCase().trim();
+function normalizeIntent(value: unknown): Intent | undefined {
+  if (typeof value !== "string") return undefined;
 
-  const patterns = [
-    /^how\s+(does|do|can)\s+(zerobriks|this|it)?\s*work\??$/,
-    /^how\s+does\s+it\s+works?\??$/,
-    /^how\s+it\s+works?\??$/,
-    /^what\s+is\s+zerobriks\??$/,
-    /^about\s+zerobriks\??$/,
-    /^tell\s+me\s+about\s+zerobriks\??$/,
-    /^explain\s+zerobriks\??$/,
-    /^what\s+does\s+zerobriks\s+do\??$/,
-  ];
+  const normalized = value.trim().toLowerCase();
 
-  return patterns.some((pattern) => pattern.test(normalized));
+  const intentMap: Record<string, Intent> = {
+    buy: "Buy Property",
+    "buy property": "Buy Property",
+    buying: "Buy Property",
+
+    rent: "Rent Property",
+    "rent property": "Rent Property",
+    renting: "Rent Property",
+
+    sell: "Sell Property",
+    "sell property": "Sell Property",
+    selling: "Sell Property",
+
+    "rent out": "Rent Out Property",
+    "rent out property": "Rent Out Property",
+    letting: "Rent Out Property",
+
+    "find pg": "Find PG or Hostel",
+    "find hostel": "Find PG or Hostel",
+    "find pg or hostel": "Find PG or Hostel",
+
+    "list pg": "List PG or Hostel",
+    "list hostel": "List PG or Hostel",
+    "list pg or hostel": "List PG or Hostel",
+
+    "list new project": "List New Project",
+    "new project": "List New Project",
+
+    "just exploring": "Just Exploring",
+    exploring: "Just Exploring",
+  };
+
+  return intentMap[normalized];
 }
 
-function isDirectPropertySearch(message: string): boolean {
-  const normalized = message.toLowerCase().trim();
+function detectIntent(messages: ChatMessage[]): Intent | undefined {
+  const userMessages = messages
+    .filter((item) => item.role === "user")
+    .slice()
+    .reverse();
 
-  const hasBhk =
-    /\b[1-10]\s*(?:bhk|bedroom|bedrooms|bed)\b/i.test(normalized);
-
-  const hasTransaction =
-    /\b(rent|rental|buy|purchase|sale|for\s+rent|for\s+sale)\b/i.test(
-      normalized
-    );
-
-  const hasPropertyType =
-    /\b(flat|apartment|house|villa|plot|office|shop|commercial)\b/i.test(
-      normalized
-    );
-
-  if (hasBhk && hasTransaction) {
-    return true;
+  for (const item of userMessages) {
+    const detected = normalizeIntent(item.content);
+    if (detected) return detected;
   }
 
-  if (hasPropertyType && hasTransaction) {
-    return true;
-  }
-
-  return false;
+  return undefined;
 }
 
-function isExplicitOwnerListingMessage(message: string): boolean {
-  const normalized = message.toLowerCase().trim();
-
-  const patterns = [
-    /\bi\s+want\s+to\s+(sell|rent\s+out|list)\b/,
-    /\bi\s+would\s+like\s+to\s+(sell|rent\s+out|list)\b/,
-    /\bi\s+need\s+to\s+(sell|rent\s+out|list)\b/,
-    /\bi\s+am\s+an?\s+(owner|landlord)\b/,
-    /\bi\s+have\s+a\s+property\s+to\s+(sell|rent)\b/,
-    /\b(list|sell|rent\s+out)\s+my\s+(property|flat|house|apartment|home)\b/,
-    /\bmy\s+(property|flat|house|apartment|home)\s+is\s+for\s+(sale|rent)\b/,
-    /\bpost\s+my\s+(property|flat|house|apartment)\b/,
-  ];
-
-  return patterns.some((pattern) => pattern.test(normalized));
+function cleanAnswer(value: string): string {
+  return value
+    .trim()
+    .replace(/[.!?]+$/, "")
+    .slice(0, 150);
 }
 
-function shouldUseDemoFlow(
-  message: string,
-  history: ChatMessage[]
-): boolean {
-  if (isLearningQuestion(message)) {
-    return true;
-  }
-
-  if (isDirectPropertySearch(message)) {
-    return true;
-  }
-
-  if (isExplicitOwnerListingMessage(message)) {
-    return true;
-  }
-
-  if (isPropertySearchConversation(message, history)) {
-    return true;
-  }
-
-  return false;
-}
-
-function extractPropertySummary(
-  messages: ChatMessage[]
-): PropertySummary {
-  const fullText = messages
-    .map((message) => message.content)
-    .join("\n");
-
-  const summary: PropertySummary = {};
-
-  const transactionMatch = fullText.match(
-    /\b(rent|rental|buy|purchase|sale)\b/i
-  );
-
-  if (transactionMatch) {
-    const value = transactionMatch[1].toLowerCase();
-
-    summary.transaction =
-      value === "rental" ? "Rent" :
-      value === "purchase" || value === "sale" ? "Buy" :
-      value.charAt(0).toUpperCase() + value.slice(1);
-  }
-
-  const bhkMatch = fullText.match(
-    /\b([1-10])\s*(?:bhk|bedroom|bedrooms)\b/i
-  );
-
-  if (bhkMatch) {
-    summary.bhk = `${bhkMatch[1]} BHK`;
-    summary.propertyType = "Apartment";
-  }
-
-  const propertyTypeMatch = fullText.match(
-    /\b(apartment|flat|villa|house|plot|office|shop|commercial)\b/i
-  );
-
-  if (propertyTypeMatch) {
-    const value = propertyTypeMatch[1].toLowerCase();
-
-    summary.propertyType =
-      value === "flat" ? "Apartment" :
-      value.charAt(0).toUpperCase() + value.slice(1);
-  }
-
-  const cityMatch = fullText.match(
-    /\b(Pune|Mumbai|Bangalore|Bengaluru|Delhi|Hyderabad|Chennai|Nashik)\b/i
-  );
-
-  if (cityMatch) {
-    summary.city =
-      cityMatch[1].charAt(0).toUpperCase() +
-      cityMatch[1].slice(1).toLowerCase();
-  }
-
-  const localityMatch = fullText.match(
-    /\b(?:in|at|near)\s+([A-Za-z][A-Za-z\s-]{1,35})/i
-  );
-
-  if (localityMatch) {
-    const locality = localityMatch[1]
-      .trim()
-      .split(/\s+/)
-      .slice(0, 4)
-      .join(" ");
+/**
+ * Finds the user's answer immediately following an assistant question.
+ * Example:
+ * Assistant: How many BHK are you looking for?
+ * User: 2
+ * Returns: "2"
+ */
+function getContextualAnswer(
+  messages: ChatMessage[],
+  keywords: RegExp
+): string | undefined {
+  for (let i = messages.length - 2; i >= 0; i--) {
+    const assistantMessage = messages[i];
+    const nextMessage = messages[i + 1];
 
     if (
-      !/^(pune|mumbai|bangalore|bengaluru|delhi|hyderabad|chennai|nashik)$/i.test(
-        locality
-      )
+      assistantMessage.role === "assistant" &&
+      nextMessage?.role === "user" &&
+      keywords.test(assistantMessage.content)
     ) {
-      summary.locality = locality;
+      const answer = cleanAnswer(nextMessage.content);
+
+      if (answer && answer.split(/\s+/).length <= 10) {
+        return answer;
+      }
+
+      return undefined;
     }
   }
 
-  const budgetMatch = fullText.match(
-    /(?:₹|rs\.?|inr)\s*[\d,.]+\s*(?:cr|crore|lakh|lac|k|thousand)?/i
-  );
-
-  if (budgetMatch) {
-    summary.budget = budgetMatch[0].trim();
-  }
-
-  return summary;
+  return undefined;
 }
 
-async function getOpenAIReply(
-  message: string,
-  history: ChatMessage[],
-  language: ZeraLanguage
-): Promise<string | null> {
-  const apiKey = process.env.OPENAI_API_KEY;
+function extractCity(
+  messages: ChatMessage[],
+  explicitCity?: string
+): string | undefined {
+  if (explicitCity?.trim()) {
+    return cleanAnswer(explicitCity);
+  }
 
-  if (!apiKey) {
+  const contextualCity = getContextualAnswer(
+    messages,
+    /\b(which city|what city|interested in which city|preferred city|city are you)\b/i
+  );
+
+  if (contextualCity) return contextualCity;
+
+  const allText = messages
+    .filter((item) => item.role === "user")
+    .map((item) => item.content)
+    .join("\n");
+
+  const knownCities = [
+    "Pune",
+    "Mumbai",
+    "Bengaluru",
+    "Bangalore",
+    "Delhi",
+    "Hyderabad",
+    "Chennai",
+    "Nashik",
+    "Nagpur",
+    "Thane",
+    "Noida",
+    "Gurugram",
+    "Gurgaon",
+    "Ahmedabad",
+    "Kolkata",
+  ];
+
+  for (const city of knownCities) {
+    const regex = new RegExp(
+      `\\b${city.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`,
+      "i"
+    );
+
+    if (regex.test(allText)) {
+      return city === "Bangalore" ? "Bengaluru" : city;
+    }
+  }
+
+  return undefined;
+}
+
+function extractRequirements(
+  messages: ChatMessage[],
+  intent?: Intent,
+  explicitCity?: string
+): Requirements {
+  const result: Requirements = {};
+
+  const userMessages = messages
+    .filter((item) => item.role === "user")
+    .map((item) => item.content.trim());
+
+  const allText = userMessages.join("\n");
+  const lower = allText.toLowerCase();
+
+  result.intent = intent || detectIntent(messages);
+
+  if (result.intent) {
+    const intentDetails: Record<
+      Intent,
+      { transaction: string; customerType: string }
+    > = {
+      "Buy Property": {
+        transaction: "Buy",
+        customerType: "Buyer",
+      },
+      "Rent Property": {
+        transaction: "Rent",
+        customerType: "Tenant",
+      },
+      "Sell Property": {
+        transaction: "Sell",
+        customerType: "Owner",
+      },
+      "Rent Out Property": {
+        transaction: "Rent Out",
+        customerType: "Owner",
+      },
+      "Find PG or Hostel": {
+        transaction: "Find Accommodation",
+        customerType: "Tenant / Student",
+      },
+      "List PG or Hostel": {
+        transaction: "List Accommodation",
+        customerType: "PG Owner",
+      },
+      "List New Project": {
+        transaction: "Project Promotion",
+        customerType: "Builder",
+      },
+      "Just Exploring": {
+        transaction: "Explore",
+        customerType: "Not assigned",
+      },
+    };
+
+    result.transaction = intentDetails[result.intent].transaction;
+    result.customerType = intentDetails[result.intent].customerType;
+  }
+
+  // CITY
+  result.city = extractCity(messages, explicitCity);
+
+  // PROPERTY TYPE
+  const propertyTypes: {
+    pattern: RegExp;
+    value: string;
+  }[] = [
+    { pattern: /\b(flat|apartment)\b/i, value: "Apartment" },
+    { pattern: /\bindependent house\b/i, value: "Independent House" },
+    { pattern: /\bhouse\b/i, value: "House" },
+    { pattern: /\bvilla\b/i, value: "Villa" },
+    { pattern: /\b(plot|land)\b/i, value: "Plot / Land" },
+    { pattern: /\boffice space\b/i, value: "Office Space" },
+    { pattern: /\bshop\b/i, value: "Shop" },
+    { pattern: /\bcommercial\b/i, value: "Commercial Property" },
+  ];
+
+  for (const item of propertyTypes) {
+    if (item.pattern.test(lower)) {
+      result.propertyType = item.value;
+      break;
+    }
+  }
+
+  const contextualPropertyType = getContextualAnswer(
+    messages,
+    /\b(property type|type of property|what kind of property|which type of property)\b/i
+  );
+
+  if (contextualPropertyType) {
+    const answer = contextualPropertyType.toLowerCase();
+
+    if (/flat|apartment/.test(answer)) {
+      result.propertyType = "Apartment";
+    } else if (/villa/.test(answer)) {
+      result.propertyType = "Villa";
+    } else if (/independent house/.test(answer)) {
+      result.propertyType = "Independent House";
+    } else if (/house/.test(answer)) {
+      result.propertyType = "House";
+    } else if (/plot|land/.test(answer)) {
+      result.propertyType = "Plot / Land";
+    } else if (/office/.test(answer)) {
+      result.propertyType = "Office Space";
+    } else if (/shop/.test(answer)) {
+      result.propertyType = "Shop";
+    } else if (/commercial/.test(answer)) {
+      result.propertyType = "Commercial Property";
+    }
+  }
+
+  // BHK
+  // IMPORTANT: use (10|[1-9]), not [1-10].
+  // This accepts 1 through 10 BHK, including 2bhk and 2BHK.
+  const bhkMatch = allText.match(
+    /(?:^|\b)(10|[1-9])\s*(?:bhk\b|bedrooms?\b|bed\s*rooms?\b)/i
+  );
+
+  if (bhkMatch) {
+    result.bhk = `${bhkMatch[1]} BHK`;
+  }
+
+  // Also accept a standalone number after the BHK question.
+  // Example: Assistant asks "How many BHK?" and user replies "2".
+  const contextualBhk = getContextualAnswer(
+    messages,
+    /\b(how many bhk|how many bedrooms|number of bedrooms|configuration)\b/i
+  );
+
+  if (contextualBhk) {
+    const match = contextualBhk.match(/^\s*(10|[1-9])\s*(?:bhk)?\s*$/i);
+
+    if (match) {
+      result.bhk = `${match[1]} BHK`;
+    }
+  }
+
+  // LOCALITY
+  const contextualLocality = getContextualAnswer(
+    messages,
+    /\b(locality|preferred area|which area|neighbourhood|neighborhood)\b/i
+  );
+
+  if (contextualLocality) {
+    result.locality = contextualLocality;
+  }
+
+  const knownLocalities = [
+    "Kothrud",
+    "Baner",
+    "Wakad",
+    "Viman Nagar",
+    "Hinjawadi",
+    "Hadapsar",
+    "Kharadi",
+    "Aundh",
+    "Pimple Saudagar",
+    "Kondhwa",
+    "Bavdhan",
+    "Karve Nagar",
+    "Magarpatta",
+    "Kalyani Nagar",
+    "Koregaon Park",
+    "Pimple Nilakh",
+    "Deccan",
+    "Shivajinagar",
+    "Bhosari",
+    "Pimple Gurav",
+    "Warje",
+    "Undri",
+    "NIBM",
+    "Balewadi",
+    "Ravet",
+  ];
+
+  for (const locality of knownLocalities) {
+    const regex = new RegExp(
+      `\\b${locality.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`,
+      "i"
+    );
+
+    if (regex.test(allText)) {
+      result.locality = locality;
+      break;
+    }
+  }
+
+  // MONEY / BUDGET / SELLING PRICE / RENT
+  const moneyPattern =
+    /(?:₹|rs\.?|inr)\s*[\d,.]+\s*(?:cr|crore|lakh|lac|k|thousand)?|\b\d+(?:,\d{3})+(?:\.\d+)?\s*(?:cr|crore|lakh|lac|k|thousand)?|\b\d+(?:\.\d+)?\s*(?:k|thousand|lakh|lac|crore)\b/i;
+
+  const moneyMatch = allText.match(moneyPattern);
+
+  const contextualMoney = getContextualAnswer(
+    messages,
+    /\b(budget|price|selling price|expected price|expected rent|monthly rent|price range)\b/i
+  );
+
+  const moneyValue = contextualMoney || moneyMatch?.[0];
+
+  if (moneyValue) {
+    if (result.intent === "Sell Property") {
+      result.expectedPrice = moneyValue;
+    } else if (
+      result.intent === "Rent Out Property" ||
+      result.intent === "List PG or Hostel"
+    ) {
+      result.expectedRent = moneyValue;
+    } else if (result.intent === "List New Project") {
+      result.priceRange = moneyValue;
+    } else {
+      result.budget = moneyValue;
+    }
+  }
+
+  // AREA
+  const areaMatch = allText.match(
+    /\b\d+(?:,\d{3})*(?:\.\d+)?\s*(?:sq\.?\s*ft|sqft|square feet|square foot)\b/i
+  );
+
+  const contextualArea = getContextualAnswer(
+    messages,
+    /\b(area|carpet area|built.?up area|square feet|sq ft)\b/i
+  );
+
+  if (contextualArea) {
+    result.area = contextualArea;
+  } else if (areaMatch) {
+    result.area = areaMatch[0];
+  }
+
+  // PG OCCUPANCY
+  const occupancyOptions = [
+    "Single",
+    "Double Sharing",
+    "Triple Sharing",
+    "Four Sharing",
+    "Any",
+  ];
+
+  for (const option of occupancyOptions) {
+    if (
+      new RegExp(
+        `\\b${option.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`,
+        "i"
+      ).test(allText)
+    ) {
+      result.occupancy = option;
+      break;
+    }
+  }
+
+  const contextualOccupancy = getContextualAnswer(
+    messages,
+    /\b(occupancy|sharing|single or sharing|room sharing)\b/i
+  );
+
+  if (contextualOccupancy) {
+    result.occupancy = contextualOccupancy;
+  }
+
+  // PG ROOM TYPE
+  const roomTypes = [
+    "Private Room",
+    "Shared Room",
+    "Boys PG",
+    "Girls PG",
+    "Co-living",
+    "Hostel",
+  ];
+
+  for (const roomType of roomTypes) {
+    if (lower.includes(roomType.toLowerCase())) {
+      result.roomType = roomType;
+      break;
+    }
+  }
+
+  const contextualRoomType = getContextualAnswer(
+    messages,
+    /\b(room type|type of room|private or shared|boys or girls)\b/i
+  );
+
+  if (contextualRoomType) {
+    result.roomType = contextualRoomType;
+  }
+
+  // PG CAPACITY
+  const capacityMatch = allText.match(
+    /\b\d+\s*(?:beds?|people|persons|students)\b/i
+  );
+
+  const contextualCapacity = getContextualAnswer(
+    messages,
+    /\b(capacity|how many people|how many beds|number of beds)\b/i
+  );
+
+  if (contextualCapacity) {
+    result.capacity = contextualCapacity;
+  } else if (capacityMatch) {
+    result.capacity = capacityMatch[0];
+  }
+
+  // PROJECT NAME
+  const contextualProjectName = getContextualAnswer(
+    messages,
+    /\b(project name|name of your project|what is the project called)\b/i
+  );
+
+  if (contextualProjectName) {
+    result.projectName = contextualProjectName;
+  }
+
+  return result;
+}
+
+function getNextQuestion(
+  requirements: Requirements,
+  language: ZeraLanguage
+): string | null {
+  const intent = requirements.intent;
+
+  if (!intent || intent === "Just Exploring") {
     return null;
   }
 
+  const questions: Record<
+    string,
+    Record<ZeraLanguage, string>
+  > = {
+    city: {
+      English: "Great! 😊 Which city are you interested in?",
+      Hindi: "बहुत बढ़िया! 😊 आप किस शहर में प्रॉपर्टी देखना चाहते हैं?",
+      Marathi: "छान! 😊 तुम्हाला कोणत्या शहरात प्रॉपर्टी हवी आहे?",
+    },
+
+    propertyType: {
+      English:
+        "What type of property are you interested in: Flat/Apartment, Independent House, Villa, Plot/Land or Commercial Property?",
+      Hindi:
+        "आप किस प्रकार की प्रॉपर्टी चाहते हैं: फ्लैट/अपार्टमेंट, स्वतंत्र घर, विला, प्लॉट/जमीन या कमर्शियल प्रॉपर्टी?",
+      Marathi:
+        "तुम्हाला कोणत्या प्रकारची प्रॉपर्टी हवी आहे: फ्लॅट/अपार्टमेंट, स्वतंत्र घर, व्हिला, प्लॉट/जमीन की कमर्शियल प्रॉपर्टी?",
+    },
+
+    bhk: {
+      English: "How many BHK are you looking for: 1, 2, 3 or 4 BHK?",
+      Hindi: "आपको कितने BHK चाहिए: 1, 2, 3 या 4 BHK?",
+      Marathi: "तुम्हाला किती BHK हवे आहेत: 1, 2, 3 की 4 BHK?",
+    },
+
+    locality: {
+      English: "Which locality or area do you prefer?",
+      Hindi: "आपको कौन-सा एरिया या लोकेलिटी पसंद है?",
+      Marathi: "तुम्हाला कोणता परिसर किंवा लोकेलिटी पसंत आहे?",
+    },
+
+    budget: {
+      English: "What is your approximate budget?",
+      Hindi: "आपका लगभग बजट कितना है?",
+      Marathi: "तुमचे अंदाजे बजेट किती आहे?",
+    },
+
+    area: {
+      English: "What is the approximate property area in square feet?",
+      Hindi: "प्रॉपर्टी का लगभग एरिया कितने स्क्वेयर फीट है?",
+      Marathi: "प्रॉपर्टीचे अंदाजे क्षेत्रफळ किती स्क्वेअर फूट आहे?",
+    },
+
+    expectedPrice: {
+      English: "What is your expected selling price?",
+      Hindi: "आप प्रॉपर्टी किस कीमत पर बेचना चाहते हैं?",
+      Marathi: "तुम्हाला प्रॉपर्टी किती किमतीला विकायची आहे?",
+    },
+
+    expectedRent: {
+      English: "What monthly rent are you expecting?",
+      Hindi: "आप कितना मासिक किराया अपेक्षित कर रहे हैं?",
+      Marathi: "तुम्हाला किती मासिक भाडे अपेक्षित आहे?",
+    },
+
+    occupancy: {
+      English:
+        "What type of occupancy do you prefer: Single, Double Sharing or Triple Sharing?",
+      Hindi:
+        "आपको किस प्रकार का रूम चाहिए: सिंगल, डबल शेयरिंग या ट्रिपल शेयरिंग?",
+      Marathi:
+        "तुम्हाला कोणत्या प्रकारची रूम हवी आहे: सिंगल, डबल शेअरिंग की ट्रिपल शेअरिंग?",
+    },
+
+    roomType: {
+      English:
+        "What type of accommodation are you listing: Private Room, Shared Room, Boys PG, Girls PG or Hostel?",
+      Hindi:
+        "आप किस प्रकार की सुविधा लिस्ट करना चाहते हैं: प्राइवेट रूम, शेयर्ड रूम, बॉयज़ PG, गर्ल्स PG या हॉस्टल?",
+      Marathi:
+        "तुम्हाला कोणत्या प्रकारची सुविधा लिस्ट करायची आहे: प्रायव्हेट रूम, शेअर्ड रूम, बॉईज PG, गर्ल्स PG की हॉस्टेल?",
+    },
+
+    capacity: {
+      English: "How many beds or people can your PG/Hostel accommodate?",
+      Hindi: "आपके PG/Hostel में कितने बेड या लोगों की क्षमता है?",
+      Marathi: "तुमच्या PG/Hostel मध्ये किती बेड किंवा लोकांची क्षमता आहे?",
+    },
+
+    projectName: {
+      English: "What is the name of your project?",
+      Hindi: "आपके प्रोजेक्ट का नाम क्या है?",
+      Marathi: "तुमच्या प्रोजेक्टचे नाव काय आहे?",
+    },
+
+    priceRange: {
+      English: "What is the approximate price range of your project?",
+      Hindi: "आपके प्रोजेक्ट की अनुमानित प्राइस रेंज क्या है?",
+      Marathi: "तुमच्या प्रोजेक्टची अंदाजे किंमत किती आहे?",
+    },
+  };
+
+  const ask = (key: string) => questions[key][language];
+
+  if (!requirements.city) return ask("city");
+
+  if (
+    intent === "Buy Property" ||
+    intent === "Rent Property" ||
+    intent === "Sell Property" ||
+    intent === "Rent Out Property"
+  ) {
+    if (!requirements.propertyType) {
+      return ask("propertyType");
+    }
+
+    if (
+      requirements.propertyType === "Apartment" &&
+      !requirements.bhk
+    ) {
+      return ask("bhk");
+    }
+
+    if (!requirements.locality) {
+      return ask("locality");
+    }
+
+    if (
+      intent === "Sell Property" ||
+      intent === "Rent Out Property"
+    ) {
+      if (!requirements.area) return ask("area");
+
+      if (
+        intent === "Sell Property" &&
+        !requirements.expectedPrice
+      ) {
+        return ask("expectedPrice");
+      }
+
+      if (
+        intent === "Rent Out Property" &&
+        !requirements.expectedRent
+      ) {
+        return ask("expectedRent");
+      }
+    } else if (!requirements.budget) {
+      return ask("budget");
+    }
+
+    return null;
+  }
+
+  if (intent === "Find PG or Hostel") {
+    if (!requirements.locality) return ask("locality");
+    if (!requirements.occupancy) return ask("occupancy");
+    if (!requirements.budget) return ask("budget");
+    return null;
+  }
+
+  if (intent === "List PG or Hostel") {
+    if (!requirements.locality) return ask("locality");
+    if (!requirements.roomType) return ask("roomType");
+    if (!requirements.capacity) return ask("capacity");
+    if (!requirements.expectedRent) return ask("expectedRent");
+    return null;
+  }
+
+  if (intent === "List New Project") {
+    if (!requirements.projectName) return ask("projectName");
+    if (!requirements.propertyType) return ask("propertyType");
+    if (!requirements.locality) return ask("locality");
+    if (!requirements.priceRange) return ask("priceRange");
+    return null;
+  }
+
+  return null;
+}
+
+function requirementsAreReady(
+  requirements: Requirements
+): boolean {
+  const intent = requirements.intent;
+
+  if (!intent || intent === "Just Exploring") return false;
+
+  if (
+    intent === "Buy Property" ||
+    intent === "Rent Property"
+  ) {
+    return Boolean(
+      requirements.city &&
+      requirements.propertyType &&
+      (
+        requirements.propertyType !== "Apartment" ||
+        requirements.bhk
+      ) &&
+      requirements.locality &&
+      requirements.budget
+    );
+  }
+
+  if (
+    intent === "Sell Property" ||
+    intent === "Rent Out Property"
+  ) {
+    return Boolean(
+      requirements.city &&
+      requirements.propertyType &&
+      (
+        requirements.propertyType !== "Apartment" ||
+        requirements.bhk
+      ) &&
+      requirements.locality &&
+      requirements.area &&
+      (
+        intent === "Sell Property"
+          ? requirements.expectedPrice
+          : requirements.expectedRent
+      )
+    );
+  }
+
+  if (intent === "Find PG or Hostel") {
+    return Boolean(
+      requirements.city &&
+      requirements.locality &&
+      requirements.occupancy &&
+      requirements.budget
+    );
+  }
+
+  if (intent === "List PG or Hostel") {
+    return Boolean(
+      requirements.city &&
+      requirements.locality &&
+      requirements.roomType &&
+      requirements.capacity &&
+      requirements.expectedRent
+    );
+  }
+
+  if (intent === "List New Project") {
+    return Boolean(
+      requirements.city &&
+      requirements.projectName &&
+      requirements.propertyType &&
+      requirements.locality &&
+      requirements.priceRange
+    );
+  }
+
+  return false;
+}
+
+async function getAIReply(
+  history: ChatMessage[],
+  language: ZeraLanguage,
+  requirements: Requirements
+): Promise<string | null> {
+  const apiKey = process.env.OPENAI_API_KEY;
+  if (!apiKey) return null;
+
   const systemPrompt = `
-You are ZERA, the AI property assistant for Zerobriks.
+You are ZERA AI, the friendly property assistant for ZeroBriks.
 
-Your role is to help users understand Zerobriks, search for properties,
-list properties, understand membership, verification, and get support.
+Reply in ${language}.
 
-IMPORTANT RULES:
+Current customer intent and requirements:
+${JSON.stringify(requirements)}
 
-1. Understand and answer the user's actual latest question.
-2. Always consider the conversation history for context.
-3. Do not repeat the same welcome message unnecessarily.
-4. Do not assume that the user wants to list a property just because
-   an earlier assistant message discussed property listing.
-5. Only treat someone as an owner who wants to list a property when
-   the user explicitly expresses that intention.
-6. If the user asks "How does it work?", explain how Zerobriks works.
-   Do not ask whether they want to sell or rent their property.
-7. If the user says something like "2 BHK for rent", understand
-   that they are looking for a rental property.
-8. Ask relevant follow-up questions when property requirements
-   are incomplete, such as city, locality, budget, and property type.
-9. Never claim that you found available properties unless actual
-   property listing data has been provided to you.
-10. Do not invent property prices, addresses, availability, or listings.
-11. Keep responses friendly, professional, and concise.
-12. Reply in the language selected by the user.
+Rules:
+1. Be warm, professional, concise and conversational.
+2. Answer general questions using the knowledge base.
+3. Do not restart the conversation or repeat the welcome message.
+4. Do not ask for information the customer has already provided.
+5. Never change the customer's selected intent.
+6. Do not ask a seller whether they want to rent or buy.
+7. Do not invent listings, availability, prices or addresses.
+8. Never claim properties have been found without actual listing data.
+9. Do not claim that a booking, listing, payment or transaction is completed.
+10. Never request passwords, OTPs, card details or banking credentials.
+11. The application manages the next requirement question separately.
 
-Selected language: ${language}
-
-ZEROBRIKS KNOWLEDGE BASE:
-
+ZeroBriks knowledge base:
 ${ZERA_KNOWLEDGE}
 `;
-
-  const messages = [
-    {
-      role: "system",
-      content: systemPrompt,
-    },
-    ...history.slice(-20).map((item) => ({
-      role: item.role,
-      content: item.content,
-    })),
-    {
-      role: "user",
-      content: message,
-    },
-  ];
 
   try {
     const response = await fetch(
@@ -323,117 +858,55 @@ ${ZERA_KNOWLEDGE}
         },
         body: JSON.stringify({
           model: process.env.OPENAI_MODEL || "gpt-4o-mini",
-          messages,
+          messages: [
+            { role: "system", content: systemPrompt },
+            ...history.slice(-20).map((item) => ({
+              role: item.role,
+              content: item.content,
+            })),
+          ],
           temperature: 0.5,
-          max_tokens: 700,
+          max_tokens: 350,
         }),
       }
     );
 
     if (!response.ok) {
-      const errorText = await response.text();
-      console.error("OpenAI API error:", errorText);
+      console.error("OpenAI API error:", await response.text());
       return null;
     }
 
     const data = (await response.json()) as OpenAIResponse;
 
-    const reply = data.choices?.[0]?.message?.content?.trim();
-
-    return reply || null;
+    return data.choices?.[0]?.message?.content?.trim() || null;
   } catch (error) {
     console.error("OpenAI request failed:", error);
     return null;
   }
 }
 
-async function saveConversationTurn(
-  db: Awaited<ReturnType<typeof getDatabase>>,
-  sessionId: string,
-  customerId: ObjectId,
-  language: ZeraLanguage,
-  userMessage: string,
-  assistantReply: string,
-  history: ChatMessage[]
-) {
-  const now = new Date();
-
-  const messages: StoredMessage[] = [
-    {
-      role: "user",
-      content: userMessage,
-      timestamp: now,
-    },
-    {
-      role: "assistant",
-      content: assistantReply,
-      timestamp: new Date(now.getTime() + 1),
-    },
-  ];
-
-  const conversations = db.collection<ConversationDocument>(
-    "conversations"
-  );
-
-  await conversations.updateOne(
-    { sessionId },
-    {
-      $set: {
-        customerId,
-        language,
-        updatedAt: now,
-      },
-      $setOnInsert: {
-        sessionId,
-        createdAt: now,
-      },
-      $push: {
-        messages: {
-          $each: messages,
-        },
-      },
-    },
-    { upsert: true }
-  );
-
-  const allMessages: ChatMessage[] = [
-    ...history,
-    {
-      role: "user",
-      content: userMessage,
-    },
-    {
-      role: "assistant",
-      content: assistantReply,
-    },
-  ];
-
-  const requirements = extractPropertySummary(allMessages);
-
-  if (Object.keys(requirements).length > 0) {
-    const propertyLeads = db.collection("property_leads");
-
-    await propertyLeads.updateOne(
-      { sessionId },
-      {
-        $set: {
-          customerId,
-          language,
-          requirements,
-          summary: Object.entries(requirements)
-            .map(([key, value]) => `${key}: ${value}`)
-            .join(", "),
-          status: "requirements_collected",
-          updatedAt: now,
-        },
-        $setOnInsert: {
-          sessionId,
-          createdAt: now,
-        },
-      },
-      { upsert: true }
-    );
+function getContactMessage(language: ZeraLanguage): string {
+  if (language === "Hindi") {
+    return "बहुत बढ़िया! 😊 आपकी प्रॉपर्टी की ज़रूरत समझ में आ गई है। आगे सहायता के लिए कृपया अपना पूरा नाम, ईमेल और मोबाइल नंबर साझा करें।";
   }
+
+  if (language === "Marathi") {
+    return "छान! 😊 तुमची प्रॉपर्टीची गरज समजली आहे. पुढील मदतीसाठी कृपया तुमचे पूर्ण नाव, ईमेल आणि मोबाइल नंबर द्या.";
+  }
+
+  return "Perfect! 😊 I understand your property requirement. Before we proceed, may I have your full name, email address and mobile number so our team can assist you?";
+}
+
+function getCompletionMessage(language: ZeraLanguage): string {
+  if (language === "Hindi") {
+    return "धन्यवाद! 😊 आपकी जानकारी प्राप्त हो गई है। ZeroBriks टीम आपकी ज़रूरत के अनुसार आगे सहायता करेगी।";
+  }
+
+  if (language === "Marathi") {
+    return "धन्यवाद! 😊 तुमची माहिती मिळाली आहे. ZeroBriks टीम तुमच्या गरजेनुसार पुढील मदत करेल.";
+  }
+
+  return "Thank you! 😊 Your details have been received. The ZeroBriks team can now assist you based on your requirement.";
 }
 
 export async function POST(request: NextRequest) {
@@ -441,42 +914,35 @@ export async function POST(request: NextRequest) {
     const body = await request.json();
 
     const message =
-      typeof body.message === "string" ? body.message.trim() : "";
+      typeof body.message === "string"
+        ? body.message.trim()
+        : "";
 
     const sessionId =
-      typeof body.sessionId === "string" ? body.sessionId.trim() : "";
+      typeof body.sessionId === "string"
+        ? body.sessionId.trim()
+        : "";
 
     const customerId =
-      typeof body.customerId === "string" ? body.customerId.trim() : "";
+      typeof body.customerId === "string"
+        ? body.customerId.trim()
+        : "";
 
     const language = getLanguage(body.language);
     const history = getHistory(body.history);
 
-    if (!message) {
-      return NextResponse.json(
-        {
-          success: false,
-          error: "Message is required.",
-        },
-        { status: 400 }
-      );
-    }
+    const explicitIntent = normalizeIntent(body.intent);
 
-    if (!sessionId || !customerId) {
-      return NextResponse.json(
-        {
-          success: false,
-          error: "Session ID and customer ID are required.",
-        },
-        { status: 400 }
-      );
-    }
+    const explicitCity =
+      typeof body.city === "string"
+        ? body.city.trim()
+        : undefined;
 
-    if (!ObjectId.isValid(customerId)) {
+    if (!message || !sessionId || sessionId.length > 150) {
       return NextResponse.json(
         {
           success: false,
-          error: "Invalid customer ID.",
+          error: "A valid message and session ID are required.",
         },
         { status: 400 }
       );
@@ -484,59 +950,196 @@ export async function POST(request: NextRequest) {
 
     const db = await getDatabase();
 
-    const customers = db.collection("customers");
+    let linkedCustomerId: ObjectId | undefined;
 
-    const customer = await customers.findOne({
-      _id: new ObjectId(customerId),
-      sessionId,
-    });
+    if (customerId) {
+      if (!ObjectId.isValid(customerId)) {
+        return NextResponse.json(
+          {
+            success: false,
+            error: "Invalid customer ID.",
+          },
+          { status: 400 }
+        );
+      }
 
-    if (!customer) {
-      return NextResponse.json(
-        {
-          success: false,
-          error: "Customer not found for this session.",
-        },
-        { status: 404 }
-      );
+      const customer = await db.collection("customers").findOne({
+        _id: new ObjectId(customerId),
+        sessionId,
+      });
+
+      if (!customer) {
+        return NextResponse.json(
+          {
+            success: false,
+            error: "Customer not found for this session.",
+          },
+          { status: 404 }
+        );
+      }
+
+      linkedCustomerId = new ObjectId(customerId);
     }
 
-    let assistantReply = "";
+    // Add the current message exactly once.
+    const completeHistory: ChatMessage[] = [
+      ...history,
+      {
+        role: "user",
+        content: message,
+      },
+    ];
+
+    const intent =
+      explicitIntent || detectIntent(completeHistory);
+
+    const requirements = extractRequirements(
+      completeHistory,
+      intent,
+      explicitCity
+    );
+
+    const readyForContact = requirementsAreReady(requirements);
+
+    let reply: string | null = null;
     let responseMode: "demo" | "ai" = "demo";
 
-    if (shouldUseDemoFlow(message, history)) {
-      assistantReply = getDemoReply(message, history, language);
-      responseMode = "demo";
-    } else {
-      const openAIReply = await getOpenAIReply(
-        message,
-        history,
-        language
-      );
+    const nextQuestion = getNextQuestion(
+      requirements,
+      language
+    );
 
-      if (openAIReply) {
-        assistantReply = openAIReply;
-        responseMode = "ai";
+    if (requirements.intent === "Just Exploring") {
+      if (language === "Hindi") {
+        reply =
+          "बिल्कुल! 😊 आप आराम से ZeroBriks एक्सप्लोर कर सकते हैं। क्या आप प्रॉपर्टी खरीदने, किराए पर लेने, बेचने या PG/Hostel के बारे में जानना चाहते हैं?";
+      } else if (language === "Marathi") {
+        reply =
+          "नक्कीच! 😊 तुम्ही आरामात ZeroBriks एक्सप्लोर करू शकता. तुम्हाला प्रॉपर्टी खरेदी, भाड्याने, विक्री किंवा PG/Hostel बद्दल माहिती हवी आहे का?";
       } else {
-        assistantReply = getDemoReply(message, history, language);
+        reply =
+          "Absolutely! 😊 You can explore ZeroBriks at your own pace. You can discover property buying, renting, selling, PG/Hostel options and new projects. What would you like to explore first?";
+      }
+    } else if (readyForContact && !linkedCustomerId) {
+      reply = getContactMessage(language);
+    } else if (readyForContact && linkedCustomerId) {
+      reply = getCompletionMessage(language);
+    } else if (nextQuestion) {
+      // The requirement flow controls the question.
+      // AI cannot override it with an unrelated question.
+      reply = nextQuestion;
+    } else {
+      if (process.env.OPENAI_API_KEY) {
+        reply = await getAIReply(
+          completeHistory,
+          language,
+          requirements
+        );
+
+        if (reply) responseMode = "ai";
+      }
+
+      if (!reply) {
+        reply = getDemoReply(
+          message,
+          history,
+          language
+        );
+
         responseMode = "demo";
       }
     }
 
-    await saveConversationTurn(
-      db,
-      sessionId,
-      new ObjectId(customerId),
+    const now = new Date();
+
+    const storedMessages: StoredMessage[] = [
+      {
+        role: "user",
+        content: message,
+        timestamp: now,
+      },
+      {
+        role: "assistant",
+        content: reply,
+        timestamp: new Date(now.getTime() + 1),
+      },
+    ];
+
+    const conversationSet: Record<string, unknown> = {
       language,
-      message,
-      assistantReply,
-      history
+      updatedAt: now,
+    };
+
+    if (requirements.intent) {
+      conversationSet.intent = requirements.intent;
+    }
+
+    if (linkedCustomerId) {
+      conversationSet.customerId = linkedCustomerId;
+    }
+
+    // Save anonymous and registered conversations by sessionId.
+    await db.collection("conversations").updateOne(
+      { sessionId },
+      {
+        $set: conversationSet,
+        $setOnInsert: {
+          sessionId,
+          createdAt: now,
+        },
+        $push: {
+          messages: {
+            $each: storedMessages,
+          },
+        },
+      } as never,
+      { upsert: true }
     );
+
+    // Save or update the requirement lead.
+    if (requirements.intent) {
+      const summary = Object.entries(requirements)
+        .filter(([, value]) => value !== undefined)
+        .map(([key, value]) => `${key}: ${value}`)
+        .join(", ");
+
+      const leadSet: Record<string, unknown> = {
+        intent: requirements.intent,
+        transaction: requirements.transaction,
+        customerType: requirements.customerType,
+        language,
+        requirements,
+        summary,
+        status: readyForContact
+          ? "requirements_collected"
+          : "in_progress",
+        updatedAt: now,
+      };
+
+      if (linkedCustomerId) {
+        leadSet.customerId = linkedCustomerId;
+      }
+
+      await db.collection("property_leads").updateOne(
+        { sessionId },
+        {
+          $set: leadSet,
+          $setOnInsert: {
+            sessionId,
+            createdAt: now,
+          },
+        } as never,
+        { upsert: true }
+      );
+    }
 
     return NextResponse.json({
       success: true,
-      reply: assistantReply,
+      reply,
       mode: responseMode,
+      intent: requirements.intent || null,
+      collectContact: readyForContact && !linkedCustomerId,
+      requirements,
     });
   } catch (error) {
     console.error("Chat API error:", error);
@@ -550,580 +1153,3 @@ export async function POST(request: NextRequest) {
     );
   }
 }
-
-
-
-
-
-
-
-
-
-
-
-// import { NextRequest, NextResponse } from "next/server";
-// import { ObjectId, type UpdateFilter } from "mongodb";
-// import { getDatabase } from "@/lib/mongodb";
-// import { ZERA_KNOWLEDGE } from "@/lib/knowledge";
-
-// import {
-//   getDemoReply,
-//   isPropertySearchConversation,
-//   type ChatMessage,
-//   type ZeraLanguage,
-// } from "@/lib/demo";
-
-// export const runtime = "nodejs";
-
-// const validLanguages: ZeraLanguage[] = [
-//   "English",
-//   "Hindi",
-//   "Marathi",
-// ];
-
-// type ConversationDocument = {
-//   sessionId: string;
-//   customerId?: ObjectId;
-//   language?: ZeraLanguage;
-//   messages?: {
-//     role: "user" | "assistant";
-//     content: string;
-//     timestamp: Date;
-//   }[];
-//   createdAt?: Date;
-//   updatedAt?: Date;
-// };
-
-// type OpenAIResponse = {
-//   error?: {
-//     message?: string;
-//     type?: string;
-//     code?: string;
-//   };
-//   choices?: {
-//     message?: {
-//       content?: unknown;
-//     };
-//   }[];
-// };
-
-// // --------------------------------------------------
-// // LANGUAGE
-// // --------------------------------------------------
-
-// function getLanguage(value: unknown): ZeraLanguage {
-//   if (
-//     typeof value === "string" &&
-//     validLanguages.includes(value as ZeraLanguage)
-//   ) {
-//     return value as ZeraLanguage;
-//   }
-
-//   return "English";
-// }
-
-// // --------------------------------------------------
-// // CHAT HISTORY
-// // --------------------------------------------------
-
-// function getHistory(value: unknown): ChatMessage[] {
-//   if (!Array.isArray(value)) return [];
-
-//   return value
-//     .filter(
-//       (item): item is ChatMessage =>
-//         item !== null &&
-//         typeof item === "object" &&
-//         ["user", "assistant"].includes(item.role) &&
-//         typeof item.content === "string"
-//     )
-//     .map(item => ({
-//       role: item.role,
-//       content: item.content.slice(0, 4000),
-//     }))
-//     .slice(-20);
-// }
-
-// // --------------------------------------------------
-// // PROPERTY REQUIREMENT SUMMARY
-// // --------------------------------------------------
-
-// function extractPropertySummary(reply: string) {
-//   if (!/requirement summary|your requirements|summary/i.test(reply)) {
-//     return null;
-//   }
-
-//   const getValue = (label: string) => {
-//     const match = reply.match(
-//       new RegExp(`(?:^|\\n)\\s*${label}\\s*:\\s*(.+)`, "i")
-//     );
-
-//     return match?.[1]?.trim() || "";
-//   };
-
-//   const requirements = {
-//     transaction: getValue("Transaction"),
-//     propertyType: getValue("Property Type") || getValue("Property"),
-//     bhk: getValue("BHK"),
-//     locality: getValue("Locality"),
-//     city: getValue("City"),
-//     budget: getValue("Budget"),
-//   };
-
-//   const hasData = Object.values(requirements).some(Boolean);
-
-//   return hasData ? requirements : null;
-// }
-
-// // --------------------------------------------------
-// // OPENAI API REQUEST
-// // --------------------------------------------------
-
-// async function getOpenAIReply(params: {
-//   apiKey: string;
-//   model: string;
-//   messages: {
-//     role: "system" | "user" | "assistant";
-//     content: string;
-//   }[];
-// }): Promise<string | null> {
-//   try {
-//     const response = await fetch(
-//       "https://api.openai.com/v1/chat/completions",
-//       {
-//         method: "POST",
-//         headers: {
-//           "Content-Type": "application/json",
-//           Authorization: `Bearer ${params.apiKey}`,
-//         },
-//         body: JSON.stringify({
-//           model: params.model,
-//           temperature: 0.2,
-//           presence_penalty: 0.2,
-//           messages: params.messages,
-//         }),
-//       }
-//     );
-
-//     const responseText = await response.text();
-
-//     let data: OpenAIResponse = {};
-
-//     try {
-//       data = JSON.parse(responseText) as OpenAIResponse;
-//     } catch {
-//       console.error(
-//         "OpenAI returned an invalid JSON response:",
-//         response.status,
-//         responseText.slice(0, 1000)
-//       );
-
-//       return null;
-//     }
-
-//     if (!response.ok) {
-//       console.error("OpenAI API request failed:", {
-//         status: response.status,
-//         message: data.error?.message || response.statusText,
-//         type: data.error?.type,
-//         code: data.error?.code,
-//       });
-
-//       return null;
-//     }
-
-//     const answer = data.choices?.[0]?.message?.content;
-
-//     if (typeof answer !== "string" || !answer.trim()) {
-//       console.error(
-//         "OpenAI returned an empty or invalid assistant response."
-//       );
-
-//       return null;
-//     }
-
-//     return answer.trim();
-//   } catch (error) {
-//     console.error("OpenAI connection error:", error);
-
-//     return null;
-//   }
-// }
-
-// // --------------------------------------------------
-// // SAVE CONVERSATION AND PROPERTY REQUIREMENTS
-// // --------------------------------------------------
-
-// async function saveConversationTurn(params: {
-//   sessionId: string;
-//   customerId: string;
-//   language: ZeraLanguage;
-//   userMessage: string;
-//   assistantReply: string;
-// }) {
-//   const db = await getDatabase();
-
-//   const conversations =
-//     db.collection<ConversationDocument>("conversations");
-
-//   const propertyLeads = db.collection("property_leads");
-
-//   const {
-//     sessionId,
-//     customerId,
-//     language,
-//     userMessage,
-//     assistantReply,
-//   } = params;
-
-//   if (!ObjectId.isValid(customerId)) {
-//     throw new Error("Invalid customer ID.");
-//   }
-
-//   const customerObjectId = new ObjectId(customerId);
-//   const currentTime = new Date();
-
-//   const messages: NonNullable<
-//     ConversationDocument["messages"]
-//   > = [
-//     {
-//       role: "user",
-//       content: userMessage,
-//       timestamp: currentTime,
-//     },
-//     {
-//       role: "assistant",
-//       content: assistantReply,
-//       timestamp: currentTime,
-//     },
-//   ];
-
-//   const conversationUpdate: UpdateFilter<ConversationDocument> = {
-//     $set: {
-//       customerId: customerObjectId,
-//       language,
-//       updatedAt: currentTime,
-//     },
-//     $setOnInsert: {
-//       sessionId,
-//       createdAt: currentTime,
-//     },
-//     $push: {
-//       messages: {
-//         $each: messages,
-//       },
-//     },
-//   };
-
-//   await conversations.updateOne(
-//     { sessionId },
-//     conversationUpdate,
-//     { upsert: true }
-//   );
-
-//   // Save structured property requirements when a summary is generated.
-//   const requirements = extractPropertySummary(assistantReply);
-
-//   if (requirements) {
-//     await propertyLeads.updateOne(
-//       { sessionId },
-//       {
-//         $set: {
-//           sessionId,
-//           customerId: customerObjectId,
-//           language,
-//           requirements,
-//           summary: assistantReply,
-//           status: "requirements_collected",
-//           updatedAt: currentTime,
-//         },
-//         $setOnInsert: {
-//           createdAt: currentTime,
-//         },
-//       },
-//       { upsert: true }
-//     );
-//   }
-// }
-
-// // --------------------------------------------------
-// // MAIN CHAT API
-// // --------------------------------------------------
-
-// export async function POST(req: NextRequest) {
-//   try {
-//     const body = await req.json();
-
-//     const message = String(body.message ?? "").trim();
-//     const language = getLanguage(body.language);
-//     const history = getHistory(body.history);
-
-//     const sessionId =
-//       typeof body.sessionId === "string"
-//         ? body.sessionId.trim()
-//         : "";
-
-//     const customerId =
-//       typeof body.customerId === "string"
-//         ? body.customerId.trim()
-//         : "";
-
-//     // --------------------------------------------------
-//     // VALIDATE MESSAGE
-//     // --------------------------------------------------
-
-//     if (!message) {
-//       return NextResponse.json(
-//         { error: "Message is required." },
-//         { status: 400 }
-//       );
-//     }
-
-//     if (message.length > 4000) {
-//       return NextResponse.json(
-//         { error: "Message is too long." },
-//         { status: 413 }
-//       );
-//     }
-
-//     // --------------------------------------------------
-//     // VALIDATE CUSTOMER SESSION
-//     // --------------------------------------------------
-
-//     if (!sessionId || !customerId) {
-//       return NextResponse.json(
-//         {
-//           error:
-//             "Customer session is missing. Please restart the chat.",
-//         },
-//         { status: 400 }
-//       );
-//     }
-
-//     if (!ObjectId.isValid(customerId)) {
-//       return NextResponse.json(
-//         { error: "Invalid customer session." },
-//         { status: 400 }
-//       );
-//     }
-
-//     // --------------------------------------------------
-//     // VERIFY CUSTOMER IN MONGODB
-//     // --------------------------------------------------
-
-//     const db = await getDatabase();
-
-//     const customer = await db.collection("customers").findOne({
-//       _id: new ObjectId(customerId),
-//       sessionId,
-//     });
-
-//     if (!customer) {
-//       return NextResponse.json(
-//         { error: "Customer session was not found." },
-//         { status: 404 }
-//       );
-//     }
-
-//     // --------------------------------------------------
-//     // INITIALIZE RESPONSE
-//     // --------------------------------------------------
-
-//     let assistantReply = "";
-//     let responseMode: "demo" | "ai" = "demo";
-
-//     // --------------------------------------------------
-//     // PROPERTY SEARCH FLOW
-//     // --------------------------------------------------
-
-//     if (isPropertySearchConversation(message, history)) {
-//       assistantReply = getDemoReply(
-//         message,
-//         history,
-//         language
-//       );
-
-//       responseMode = "demo";
-//     } else {
-//       // --------------------------------------------------
-//       // OPENAI CONFIGURATION
-//       // --------------------------------------------------
-
-//       const apiKey = process.env.OPENAI_API_KEY?.trim();
-
-//       if (!apiKey) {
-//         console.warn(
-//           "OPENAI_API_KEY is missing. Using demo response."
-//         );
-
-//         assistantReply = getDemoReply(
-//           message,
-//           history,
-//           language
-//         );
-
-//         responseMode = "demo";
-//       } else {
-//         const model =
-//           process.env.OPENAI_MODEL?.trim() || "gpt-4o-mini";
-
-//         // --------------------------------------------------
-//         // SYSTEM PROMPT
-//         // --------------------------------------------------
-
-//         const systemPrompt = `
-// You are ZERA AI, the property assistant of Zerobriks.
-
-// Always respond in ${language}.
-
-// ZEROBRIKS KNOWLEDGE:
-// ${ZERA_KNOWLEDGE}
-
-// CONVERSATION RULES:
-
-// 1. Answer the customer's actual question.
-// 2. Do not show the main menu when the customer asks a specific question.
-// 3. Do not repeat questions that have already been answered.
-// 4. Keep the current conversation context.
-// 5. Ask only one follow-up question at a time.
-// 6. Understand short answers using the previous assistant question.
-// 7. If the user changes their request, follow the new request.
-// 8. Never invent property listings, owners, prices, membership charges or availability.
-// 9. Never claim that a property was searched, saved, listed or published unless an authorized service confirms it.
-// 10. Guests can ask general questions.
-// 11. Never ask for passwords, OTPs or card details.
-// 12. Do not invent company policies or features.
-// 13. Explain when information is unavailable.
-// 14. Keep responses friendly, clear and concise.
-
-// PROPERTY SEARCH:
-
-// - Remember transaction type, locality, city, property type, BHK and budget.
-// - Keep city and locality separate.
-// - Understand answers using conversation context.
-// - Do not restart the journey when the customer provides an answer.
-// - Live property search is not connected in this demo.
-
-// PROPERTY LISTING:
-
-// - Ask whether the owner wants to rent out or sell.
-// - Collect details one question at a time.
-// - Never claim that a property has been published.
-
-// MEMBERSHIP:
-
-// - Do not invent current membership prices, validity or plan benefits.
-// - Explain that brokerage and platform membership charges are different.
-
-// SUPPORT:
-
-// - Never ask for passwords, OTPs or card details.
-// - Live account lookup and ticket creation are not connected in this demo.
-
-// IMPORTANT:
-
-// There is currently no live property listing, membership, payment,
-// or support-ticket API connected.
-
-// Never claim these operations have been completed.
-// `;
-
-//         // --------------------------------------------------
-//         // PREPARE OPENAI MESSAGES
-//         // --------------------------------------------------
-
-//         const apiMessages = [
-//           {
-//             role: "system" as const,
-//             content: systemPrompt,
-//           },
-//           ...history,
-//           {
-//             role: "user" as const,
-//             content: message,
-//           },
-//         ];
-
-//         // --------------------------------------------------
-//         // CALL OPENAI
-//         // --------------------------------------------------
-
-//         const openAIReply = await getOpenAIReply({
-//           apiKey,
-//           model,
-//           messages: apiMessages,
-//         });
-
-//         if (openAIReply) {
-//           assistantReply = openAIReply;
-//           responseMode = "ai";
-//         } else {
-//           // --------------------------------------------------
-//           // OPENAI FAILED: USE DEMO FALLBACK
-//           // --------------------------------------------------
-
-//           console.warn(
-//             "OpenAI unavailable. Falling back to demo response."
-//           );
-
-//           assistantReply = getDemoReply(
-//             message,
-//             history,
-//             language
-//           );
-
-//           responseMode = "demo";
-//         }
-//       }
-//     }
-
-//     // --------------------------------------------------
-//     // VALIDATE ASSISTANT RESPONSE
-//     // --------------------------------------------------
-
-//     if (!assistantReply || !assistantReply.trim()) {
-//       console.error(
-//         "Both AI and demo response returned an empty reply."
-//       );
-
-//       return NextResponse.json(
-//         {
-//           error: "No response was returned. Please try again.",
-//         },
-//         { status: 502 }
-//       );
-//     }
-
-//     // --------------------------------------------------
-//     // SAVE CONVERSATION TO MONGODB
-//     // --------------------------------------------------
-
-//     await saveConversationTurn({
-//       sessionId,
-//       customerId,
-//       language,
-//       userMessage: message,
-//       assistantReply,
-//     });
-
-//     // --------------------------------------------------
-//     // RETURN CHAT RESPONSE
-//     // --------------------------------------------------
-
-//     return NextResponse.json({
-//       success: true,
-//       reply: assistantReply,
-//       mode: responseMode,
-//     });
-
-//   } catch (error) {
-//     console.error("Chat route error:", error);
-
-//     return NextResponse.json(
-//       {
-//         error: "Unable to process or save your message.",
-//       },
-//       { status: 500 }
-//     );
-//   }
-// }

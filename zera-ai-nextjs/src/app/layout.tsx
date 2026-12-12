@@ -3,7 +3,7 @@ import "./globals.css";
 import "./admin/admin.css";
 
 export const metadata: Metadata = {
-  title: "ZERA AI | Zerobriks Property Assistant",
+  title: "ZeroBriks AI  Assist| Zerobriks Property Assistant",
   description: "Your intelligent owner-direct property assistant by Zerobriks.",
 };
 

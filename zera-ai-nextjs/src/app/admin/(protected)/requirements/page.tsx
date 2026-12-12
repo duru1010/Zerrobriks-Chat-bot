@@ -168,6 +168,15 @@ function formatDate(value?: string | Date | null) {
   return date.toLocaleDateString("en-IN");
 }
 
+function getTodayDate() {
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = String(now.getMonth() + 1).padStart(2, "0");
+  const day = String(now.getDate()).padStart(2, "0");
+
+  return `${year}-${month}-${day}`;
+}
+
 export default function RequirementsPage() {
   const [requirements, setRequirements] = useState<Requirement[]>([]);
   const [search, setSearch] = useState("");
@@ -178,6 +187,11 @@ export default function RequirementsPage() {
   const [updatingId, setUpdatingId] = useState("");
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+
+  // Follow-up states
+  const [scheduleId, setScheduleId] = useState("");
+  const [followupDate, setFollowupDate] = useState("");
+  const [creatingFollowupId, setCreatingFollowupId] = useState("");
 
   const fetchRequirements = useCallback(async () => {
     try {
@@ -290,6 +304,58 @@ export default function RequirementsPage() {
       );
     } finally {
       setUpdatingId("");
+    }
+  };
+
+  // Create follow-up
+  const createFollowup = async (item: Requirement) => {
+    if (!followupDate) {
+      setError("Please select a follow-up date.");
+      return;
+    }
+
+    try {
+      setCreatingFollowupId(item._id);
+      setError("");
+      setSuccess("");
+
+      const response = await fetch("/api/admin/followups", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        credentials: "include",
+        body: JSON.stringify({
+          customerName: item.customerName || "Unknown Customer",
+          mobile: item.mobile || "",
+          customerId: item.customerId || "",
+          sessionId: item.sessionId,
+          title: "Property Requirement Follow-up",
+          notes:
+            item.summary ||
+            JSON.stringify(item.requirements || {}, null, 2),
+          followupDate: new Date(
+            `${followupDate}T09:00:00`
+          ).toISOString(),
+        }),
+      });
+
+      const data = await readApiResponse(response);
+
+      setSuccess(
+        data.message || "Follow-up scheduled successfully."
+      );
+
+      setScheduleId("");
+      setFollowupDate("");
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Unable to schedule follow-up."
+      );
+    } finally {
+      setCreatingFollowupId("");
     }
   };
 
@@ -406,6 +472,7 @@ export default function RequirementsPage() {
                   <th className="p-3">Property</th>
                   <th className="p-3">Status</th>
                   <th className="p-3">Created</th>
+                  <th className="p-3">Follow-up</th>
                   <th className="p-3">Action</th>
                 </tr>
               </thead>
@@ -469,6 +536,62 @@ export default function RequirementsPage() {
                         {formatDate(item.createdAt)}
                       </td>
 
+                      {/* FOLLOW-UP COLUMN */}
+                      <td className="min-w-[220px] p-3">
+                        <select
+                          value={
+                            scheduleId === item._id ? "schedule" : ""
+                          }
+                          disabled={creatingFollowupId === item._id}
+                          onChange={(e) => {
+                            setScheduleId(
+                              e.target.value === "schedule"
+                                ? item._id
+                                : ""
+                            );
+
+                            setFollowupDate("");
+                            setError("");
+                            setSuccess("");
+                          }}
+                          className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 outline-none focus:border-[#731311] focus:ring-2 focus:ring-[#731311]/10"
+                        >
+                          <option value="">Select Follow-up</option>
+                          <option value="schedule">
+                            Schedule Follow-up
+                          </option>
+                        </select>
+
+                        {scheduleId === item._id && (
+                          <div className="mt-3 space-y-2">
+                            <input
+                              type="date"
+                              value={followupDate}
+                              min={getTodayDate()}
+                              onChange={(e) =>
+                                setFollowupDate(e.target.value)
+                              }
+                              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs outline-none focus:border-[#731311]"
+                            />
+
+                            <button
+                              type="button"
+                              onClick={() => createFollowup(item)}
+                              disabled={
+                                !followupDate ||
+                                creatingFollowupId === item._id
+                              }
+                              className="w-full rounded-lg bg-[#731311] px-3 py-2 text-xs font-semibold text-white transition hover:bg-[#55100e] disabled:cursor-not-allowed disabled:opacity-50"
+                            >
+                              {creatingFollowupId === item._id
+                                ? "Saving..."
+                                : "Confirm Follow-up"}
+                            </button>
+                          </div>
+                        )}
+                      </td>
+
+                      {/* EXISTING ACTION */}
                       <td className="p-3">
                         <button
                           onClick={() => setSelected(item)}
@@ -486,6 +609,7 @@ export default function RequirementsPage() {
         ) : null}
       </section>
 
+      {/* EXISTING REQUIREMENT DETAILS MODAL */}
       {selected && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
