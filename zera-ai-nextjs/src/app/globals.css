@@ -5154,3 +5154,56 @@ main:has(input[type="password"]) button {
     font-size: 10px;
   }
 }
+/* =====================================
+   ZERA AI – QUICK ACTION TEXT VISIBILITY
+===================================== */
+
+.widget-quick-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  width: 100%;
+  overflow: visible;
+}
+
+.widget-quick-actions button,
+.widget-quick-actions a {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  height: auto;
+  padding: 10px 12px;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: unset;
+  box-sizing: border-box;
+  line-height: 1.35;
+}
+
+.widget-quick-actions button span,
+.widget-quick-actions a span {
+  flex: 1;
+  min-width: 0;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: unset;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  text-align: left;
+}
+
+.widget-quick-actions button svg,
+.widget-quick-actions a svg {
+  flex-shrink: 0;
+}
+
+/* Mobile */
+@media (max-width: 480px) {
+  .widget-quick-actions {
+    grid-template-columns: 1fr;
+  }
+}
