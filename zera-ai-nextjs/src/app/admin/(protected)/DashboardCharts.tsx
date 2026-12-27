@@ -17,27 +17,19 @@ import {
   Line,
 } from "recharts";
 
-type DistributionItem = {
-  name: string;
-  value: number;
-};
-
-type MonthlyItem = {
+type ChartItem = {
+  name?: string;
   month: string;
-  count: number;
-};
-
-type GrowthItem = {
-  month: string;
-  customers: number;
+  value?: number;
+  count?: number;
+  customers?: number;
 };
 
 type Props = {
-  databaseDistribution: DistributionItem[];
-  monthlyCustomers: MonthlyItem[];
-  customerGrowth: GrowthItem[];
-  propertyStatus: DistributionItem[];
-  propertyCategory: DistributionItem[];
+  databaseDistribution: ChartItem[];
+  monthlyCustomers: ChartItem[];
+  monthlyProperties: ChartItem[];
+  customerGrowth: ChartItem[];
 };
 
 const COLORS = [
@@ -47,297 +39,189 @@ const COLORS = [
   "#D9B96E",
   "#B77A70",
   "#80603A",
-  "#A85C42",
 ];
-
-const tooltipStyle = {
-  backgroundColor: "#ffffff",
-  border: "1px solid #eee4dc",
-  borderRadius: "10px",
-  padding: "10px",
-  boxShadow: "0 5px 15px rgba(0,0,0,0.08)",
-};
-
-function EmptyChart({
-  message,
-}: {
-  message: string;
-}) {
-  return (
-    <div className="admin-chart-empty">
-      <span>◎</span>
-      <p>{message}</p>
-    </div>
-  );
-}
-
-function DistributionChart({
-  data,
-  emptyMessage,
-}: {
-  data: DistributionItem[];
-  emptyMessage: string;
-}) {
-  const hasData = data.some(item => item.value > 0);
-
-  if (!hasData) {
-    return <EmptyChart message={emptyMessage} />;
-  }
-
-  return (
-    <ResponsiveContainer width="100%" height="100%">
-      <PieChart>
-        <Pie
-          data={data}
-          dataKey="value"
-          nameKey="name"
-          cx="38%"
-          cy="50%"
-          innerRadius={55}
-          outerRadius={85}
-          paddingAngle={3}
-          stroke="none"
-          isAnimationActive={true}
-          animationBegin={100}
-          animationDuration={1400}
-          animationEasing="ease-out"
-        >
-          {data.map((entry, index) => (
-            <Cell
-              key={`${entry.name}-${index}`}
-              fill={COLORS[index % COLORS.length]}
-            />
-          ))}
-        </Pie>
-
-        <Tooltip contentStyle={tooltipStyle} />
-
-        <Legend
-          layout="vertical"
-          align="right"
-          verticalAlign="middle"
-          iconType="circle"
-          iconSize={8}
-          wrapperStyle={{
-            fontSize: "11px",
-            lineHeight: "25px",
-            paddingRight: "5px",
-          }}
-        />
-      </PieChart>
-    </ResponsiveContainer>
-  );
-}
 
 export default function DashboardCharts({
   databaseDistribution,
   monthlyCustomers,
+  monthlyProperties,
   customerGrowth,
-  propertyStatus,
-  propertyCategory,
 }: Props) {
-  const hasCustomers = monthlyCustomers.some(
-    item => item.count > 0
-  );
-
-  const hasGrowth = customerGrowth.some(
-    item => item.customers > 0
-  );
-
   return (
     <div className="admin-charts-grid">
 
-      {/* 1. DATABASE DISTRIBUTION */}
+      {/* PIE CHART */}
 
       <article className="admin-chart-card">
         <div className="admin-chart-heading">
           <div>
-            <span className="admin-chart-subtitle">
-              DATABASE ANALYTICS
-            </span>
-
             <h3>Database Distribution</h3>
-
             <p>Records across admin modules</p>
           </div>
-
           <span className="admin-chart-icon">◉</span>
         </div>
 
         <div className="admin-chart-area">
-          <DistributionChart
-            data={databaseDistribution}
-            emptyMessage="No database records available yet."
-          />
+          <ResponsiveContainer width="100%" height="100%">
+            <PieChart>
+              <Pie
+                data={databaseDistribution}
+                dataKey="value"
+                nameKey="name"
+                cx="50%"
+                cy="45%"
+                innerRadius={65}
+                outerRadius={100}
+                paddingAngle={3}
+              >
+                {databaseDistribution.map((entry, index) => (
+                  <Cell
+                    key={entry.name}
+                    fill={COLORS[index % COLORS.length]}
+                  />
+                ))}
+              </Pie>
+
+              <Tooltip />
+              <Legend verticalAlign="bottom" />
+            </PieChart>
+          </ResponsiveContainer>
         </div>
       </article>
 
-      {/* 2. CUSTOMER GROWTH */}
+      {/* BAR CHART */}
 
       <article className="admin-chart-card">
         <div className="admin-chart-heading">
           <div>
-            <span className="admin-chart-subtitle">
-              CUSTOMER ANALYTICS
-            </span>
-
-            <h3>Customer Growth</h3>
-
-            <p>Cumulative registered customers</p>
+            <h3>Monthly Listings</h3>
+            <p>Property records created each month</p>
           </div>
+          <span className="admin-chart-icon">▥</span>
+        </div>
 
+        <div className="admin-chart-area">
+          <ResponsiveContainer width="100%" height="100%">
+            <BarChart
+              data={monthlyProperties}
+              margin={{
+                top: 15,
+                right: 10,
+                left: -15,
+                bottom: 5,
+              }}
+            >
+              <CartesianGrid
+                strokeDasharray="3 3"
+                vertical={false}
+                stroke="#eee5dc"
+              />
+
+              <XAxis dataKey="month" />
+              <YAxis allowDecimals={false} />
+
+              <Tooltip />
+
+              <Bar
+                dataKey="count"
+                name="Properties"
+                fill="#731311"
+                radius={[6, 6, 0, 0]}
+                barSize={30}
+              />
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
+      </article>
+
+      {/* LINE CHART */}
+
+      <article className="admin-chart-card admin-chart-wide">
+        <div className="admin-chart-heading">
+          <div>
+            <h3>Customer Growth</h3>
+            <p>Cumulative registered customers over six months</p>
+          </div>
           <span className="admin-chart-icon">↗</span>
         </div>
 
-        <div className="admin-chart-area">
-          {hasGrowth ? (
-            <ResponsiveContainer width="100%" height="100%">
-              <LineChart
-                data={customerGrowth}
-                margin={{
-                  top: 15,
-                  right: 15,
-                  left: -15,
-                  bottom: 5,
+        <div className="admin-chart-area admin-chart-line-area">
+          <ResponsiveContainer width="100%" height="100%">
+            <LineChart
+              data={customerGrowth}
+              margin={{
+                top: 15,
+                right: 20,
+                left: -15,
+                bottom: 5,
+              }}
+            >
+              <CartesianGrid
+                strokeDasharray="3 3"
+                vertical={false}
+                stroke="#eee5dc"
+              />
+
+              <XAxis dataKey="month" />
+              <YAxis allowDecimals={false} />
+
+              <Tooltip />
+
+              <Line
+                type="monotone"
+                dataKey="customers"
+                name="Customers"
+                stroke="#731311"
+                strokeWidth={3}
+                dot={{
+                  r: 5,
+                  fill: "#C5A04D",
+                  stroke: "#731311",
+                  strokeWidth: 2,
                 }}
-              >
-                <CartesianGrid
-                  strokeDasharray="3 3"
-                  vertical={false}
-                  stroke="#eee5dc"
-                />
-
-                <XAxis
-                  dataKey="month"
-                  tickLine={false}
-                  axisLine={false}
-                  tick={{
-                    fontSize: 11,
-                    fill: "#85756c",
-                  }}
-                />
-
-                <YAxis
-                  allowDecimals={false}
-                  tickLine={false}
-                  axisLine={false}
-                  tick={{
-                    fontSize: 11,
-                    fill: "#85756c",
-                  }}
-                />
-
-                <Tooltip contentStyle={tooltipStyle} />
-
-                <Line
-                  type="monotone"
-                  dataKey="customers"
-                  name="Customers"
-                  stroke="#731311"
-                  strokeWidth={3}
-                  dot={{
-                    r: 4,
-                    fill: "#C5A04D",
-                    stroke: "#731311",
-                    strokeWidth: 2,
-                  }}
-                  activeDot={{ r: 7 }}
-                  isAnimationActive={true}
-                  animationBegin={100}
-                  animationDuration={1600}
-                  animationEasing="ease-out"
-                />
-              </LineChart>
-            </ResponsiveContainer>
-          ) : (
-            <EmptyChart
-              message="Customer growth data is not available."
-            />
-          )}
+                activeDot={{ r: 7 }}
+              />
+            </LineChart>
+          </ResponsiveContainer>
         </div>
       </article>
 
-      {/* 3. MONTHLY CUSTOMER REGISTRATIONS */}
+      {/* CUSTOMER REGISTRATION */}
 
-      <article className="admin-chart-card">
+      <article className="admin-chart-card admin-chart-wide">
         <div className="admin-chart-heading">
           <div>
-            <span className="admin-chart-subtitle">
-              REGISTRATION ANALYTICS
-            </span>
-
-            <h3>Monthly Registrations</h3>
-
+            <h3>Monthly Customer Registrations</h3>
             <p>New customers registered each month</p>
           </div>
-
           <span className="admin-chart-icon">♙</span>
         </div>
 
-        <div className="admin-chart-area">
-          {hasCustomers ? (
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart
-                data={monthlyCustomers}
-                margin={{
-                  top: 15,
-                  right: 10,
-                  left: -15,
-                  bottom: 5,
-                }}
-              >
-                <CartesianGrid
-                  strokeDasharray="3 3"
-                  vertical={false}
-                  stroke="#eee5dc"
-                />
+        <div className="admin-chart-area admin-chart-line-area">
+          <ResponsiveContainer width="100%" height="100%">
+            <BarChart data={monthlyCustomers}>
+              <CartesianGrid
+                strokeDasharray="3 3"
+                vertical={false}
+                stroke="#eee5dc"
+              />
 
-                <XAxis
-                  dataKey="month"
-                  tickLine={false}
-                  axisLine={false}
-                  tick={{
-                    fontSize: 11,
-                    fill: "#85756c",
-                  }}
-                />
+              <XAxis dataKey="month" />
+              <YAxis allowDecimals={false} />
 
-                <YAxis
-                  allowDecimals={false}
-                  tickLine={false}
-                  axisLine={false}
-                  tick={{
-                    fontSize: 11,
-                    fill: "#85756c",
-                  }}
-                />
+              <Tooltip />
 
-                <Tooltip contentStyle={tooltipStyle} />
-
-                <Bar
-                  dataKey="count"
-                  name="New Customers"
-                  fill="#C5A04D"
-                  radius={[6, 6, 0, 0]}
-                  barSize={32}
-                  isAnimationActive={true}
-                  animationBegin={150}
-                  animationDuration={1400}
-                  animationEasing="ease-out"
-                />
-              </BarChart>
-            </ResponsiveContainer>
-          ) : (
-            <EmptyChart
-              message="No new customer registrations in these months."
-            />
-          )}
+              <Bar
+                dataKey="count"
+                name="New Customers"
+                fill="#C5A04D"
+                radius={[6, 6, 0, 0]}
+                barSize={38}
+              />
+            </BarChart>
+          </ResponsiveContainer>
         </div>
       </article>
-
-      {/* 4. PROPERTY STATUS DISTRIBUTION */}
-
-      
 
     </div>
   );

@@ -5207,3 +5207,254 @@ main:has(input[type="password"]) button {
     grid-template-columns: 1fr;
   }
 }
+
+/* =====================================================
+   ZERA AI — FINAL COMPACT MOBILE WIDGET FIX
+   Keep the desktop layout unchanged. This block must stay
+   at the very end of globals.css to override old full-screen
+   mobile rules above.
+===================================================== */
+
+@media screen and (max-width: 768px) {
+  .zera-widget {
+    position: fixed !important;
+    inset: auto 12px 72px auto !important;
+    z-index: 10000 !important;
+    width: min(360px, calc(100vw - 24px)) !important;
+    height: min(500px, calc(100dvh - 100px)) !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    max-width: calc(100vw - 24px) !important;
+    max-height: calc(100dvh - 100px) !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border-radius: 16px !important;
+    overflow: hidden !important;
+    box-sizing: border-box !important;
+  }
+
+  .zera-widget,
+  .zera-widget * {
+    box-sizing: border-box;
+  }
+
+  .widget-header {
+    flex: 0 0 auto !important;
+    min-height: 52px !important;
+    padding: 8px 10px !important;
+    gap: 7px !important;
+  }
+
+  .widget-avatar {
+    width: 32px !important;
+    height: 32px !important;
+    flex: 0 0 32px !important;
+  }
+
+  .widget-title {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+  }
+
+  .widget-title strong {
+    font-size: 13px !important;
+    line-height: 1.25 !important;
+  }
+
+  .widget-title span {
+    font-size: 9px !important;
+    line-height: 1.2 !important;
+  }
+
+  .widget-controls {
+    flex: 0 0 auto !important;
+    gap: 3px !important;
+  }
+
+  .widget-controls select {
+    min-width: 56px !important;
+    max-width: 76px !important;
+    padding: 4px !important;
+    font-size: 10px !important;
+  }
+
+  .widget-controls button {
+    width: 27px !important;
+    height: 27px !important;
+    min-width: 27px !important;
+    padding: 3px !important;
+  }
+
+  .widget-status {
+    flex: 0 0 auto !important;
+    min-height: 30px !important;
+    padding: 6px 10px !important;
+    font-size: 9px !important;
+  }
+
+  .widget-messages {
+    flex: 1 1 0 !important;
+    min-height: 0 !important;
+    padding: 9px !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+  }
+
+  .widget-message {
+    gap: 5px !important;
+    margin: 8px 0 !important;
+  }
+
+  .widget-message-body {
+    max-width: 88% !important;
+  }
+
+  .widget-bubble {
+    padding: 8px 10px !important;
+    font-size: 12px !important;
+    line-height: 1.45 !important;
+  }
+
+  .widget-message-body > small {
+    font-size: 8px !important;
+  }
+
+  .widget-quick-actions {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 8px 0 !important;
+    gap: 6px !important;
+  }
+
+  .widget-quick-actions button,
+  .widget-quick-actions a {
+    min-height: 36px !important;
+    padding: 7px 9px !important;
+    gap: 6px !important;
+    font-size: 10px !important;
+    border-radius: 9px !important;
+  }
+
+  .widget-quick-actions button b,
+  .widget-quick-actions a b {
+    font-size: 10px !important;
+  }
+
+  .widget-quick-actions button small,
+  .widget-quick-actions a small {
+    font-size: 8px !important;
+  }
+
+  .widget-suggestions {
+    flex: 0 0 auto !important;
+    max-width: 100% !important;
+    padding: 6px 8px !important;
+    gap: 5px !important;
+    overflow-x: auto !important;
+  }
+
+  .widget-suggestions button {
+    padding: 6px 8px !important;
+    font-size: 9px !important;
+  }
+
+  .customer-typing {
+    flex: 0 0 auto !important;
+    padding: 4px 9px !important;
+    font-size: 9px !important;
+  }
+
+  .widget-composer {
+    flex: 0 0 auto !important;
+    width: auto !important;
+    min-width: 0 !important;
+    margin: 0 8px !important;
+    padding: 6px !important;
+    gap: 6px !important;
+  }
+
+  .widget-composer input,
+  .widget-composer textarea {
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 38px !important;
+    padding: 8px 10px !important;
+    font-size: 14px !important;
+  }
+
+  .widget-composer button {
+    width: 36px !important;
+    height: 36px !important;
+    min-width: 36px !important;
+    min-height: 36px !important;
+    flex: 0 0 36px !important;
+  }
+
+  .widget-footer {
+    flex: 0 0 auto !important;
+    padding: 5px 8px !important;
+    gap: 4px !important;
+  }
+
+  .widget-footer span,
+  .widget-footer b {
+    font-size: 8px !important;
+  }
+
+  .zera-launcher {
+    right: 12px !important;
+    bottom: 12px !important;
+    width: 46px !important;
+    min-width: 46px !important;
+    height: 46px !important;
+    padding: 0 !important;
+  }
+
+  .launcher-spark {
+    font-size: 19px !important;
+  }
+
+  .launcher-label {
+    display: none !important;
+  }
+
+  .widget-note {
+    display: none !important;
+  }
+}
+
+@media screen and (max-width: 380px) {
+  .zera-widget {
+    inset: auto 10px 66px auto !important;
+    width: calc(100vw - 20px) !important;
+    height: min(460px, calc(100dvh - 90px)) !important;
+    max-width: calc(100vw - 20px) !important;
+    max-height: calc(100dvh - 90px) !important;
+  }
+
+  .widget-header {
+    padding: 7px 8px !important;
+    gap: 5px !important;
+  }
+
+  .widget-title strong {
+    font-size: 12px !important;
+  }
+
+  .widget-controls select {
+    min-width: 50px !important;
+    max-width: 65px !important;
+    font-size: 9px !important;
+  }
+}
+
+/* Short landscape screens: retain a floating panel, not full-screen. */
+@media screen and (max-width: 900px) and (max-height: 500px) {
+  .zera-widget {
+    inset: auto 10px 58px auto !important;
+    height: calc(100dvh - 72px) !important;
+    max-height: calc(100dvh - 72px) !important;
+    width: min(360px, calc(100vw - 20px)) !important;
+  }
+}
+
