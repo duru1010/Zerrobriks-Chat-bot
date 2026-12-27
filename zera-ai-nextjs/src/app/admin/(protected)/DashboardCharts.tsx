@@ -17,19 +17,28 @@ import {
   Line,
 } from "recharts";
 
-type ChartItem = {
-  name?: string;
+// Separate types for different charts
+
+type DistributionItem = {
+  name: string;
+  value: number;
+};
+
+type MonthlyItem = {
   month: string;
-  value?: number;
-  count?: number;
-  customers?: number;
+  count: number;
+};
+
+type GrowthItem = {
+  month: string;
+  customers: number;
 };
 
 type Props = {
-  databaseDistribution: ChartItem[];
-  monthlyCustomers: ChartItem[];
-  monthlyProperties: ChartItem[];
-  customerGrowth: ChartItem[];
+  databaseDistribution: DistributionItem[];
+  monthlyCustomers: MonthlyItem[];
+  monthlyProperties: MonthlyItem[];
+  customerGrowth: GrowthItem[];
 };
 
 const COLORS = [
@@ -89,7 +98,7 @@ export default function DashboardCharts({
         </div>
       </article>
 
-      {/* BAR CHART */}
+      {/* BAR CHART - MONTHLY PROPERTIES */}
 
       <article className="admin-chart-card">
         <div className="admin-chart-heading">
@@ -134,7 +143,7 @@ export default function DashboardCharts({
         </div>
       </article>
 
-      {/* LINE CHART */}
+      {/* LINE CHART - CUSTOMER GROWTH */}
 
       <article className="admin-chart-card admin-chart-wide">
         <div className="admin-chart-heading">
@@ -186,7 +195,7 @@ export default function DashboardCharts({
         </div>
       </article>
 
-      {/* CUSTOMER REGISTRATION */}
+      {/* MONTHLY CUSTOMER REGISTRATIONS */}
 
       <article className="admin-chart-card admin-chart-wide">
         <div className="admin-chart-heading">
