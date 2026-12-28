@@ -316,7 +316,7 @@ export async function POST(request: NextRequest) {
           sessionId,
           name,
           mobile,
-          email,
+         
           language,
           updatedAt: now,
         },
@@ -353,7 +353,7 @@ export async function POST(request: NextRequest) {
         customerId,
         customerName: name,
         mobile,
-        email,
+    
         language,
         messages: initialMessages,
         createdAt: now,
@@ -368,7 +368,7 @@ export async function POST(request: NextRequest) {
             customerId,
             customerName: name,
             mobile,
-            email,
+          
             language,
             updatedAt: now,
           },
@@ -400,7 +400,7 @@ export async function POST(request: NextRequest) {
         $set: {
           customerId,
           customerName: name,
-          email,
+         
           mobile,
           language,
           updatedAt: now,
