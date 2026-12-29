@@ -283,15 +283,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    if (
-      !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) ||
-      email.length > 254
-    ) {
-      return NextResponse.json(
-        { success: false, error: "Please enter a valid email address." },
-        { status: 400 }
-      );
-    }
+  
 
     if (!/^[6-9]\d{9}$/.test(mobile)) {
       return NextResponse.json(
@@ -398,6 +390,7 @@ export async function POST(request: NextRequest) {
       { sessionId },
       {
         $set: {
+          
           customerId,
           customerName: name,
          
